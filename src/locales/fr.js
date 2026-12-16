@@ -521,4 +521,6 @@ export default {
   "No logo yet": "Pas encore de logo",
   "Upload logo": "Importer le logo",
   "Change logo": "Changer le logo",
+  "Download the payment receipt as PDF": "Télécharger le reçu de paiement en PDF",
+  "Could not download the receipt": "Impossible de télécharger le reçu",
 };

@@ -521,4 +521,6 @@ export default {
   "No logo yet": "Noch kein Logo",
   "Upload logo": "Logo hochladen",
   "Change logo": "Logo ändern",
+  "Download the payment receipt as PDF": "Zahlungsquittung als PDF herunterladen",
+  "Could not download the receipt": "Die Quittung konnte nicht heruntergeladen werden",
 };

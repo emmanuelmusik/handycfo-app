@@ -964,5 +964,26 @@
     "fr": "Changer le logo",
     "pt": "Alterar logótipo",
     "it": "Cambia logo"
+  },
+  "Receipt": {
+    "de": "Quittung",
+    "es": "Recibo",
+    "fr": "Reçu",
+    "pt": "Recibo",
+    "it": "Ricevuta"
+  },
+  "Download the payment receipt as PDF": {
+    "de": "Zahlungsquittung als PDF herunterladen",
+    "es": "Descargar el recibo de pago en PDF",
+    "fr": "Télécharger le reçu de paiement en PDF",
+    "pt": "Transferir o recibo de pagamento em PDF",
+    "it": "Scarica la ricevuta di pagamento in PDF"
+  },
+  "Could not download the receipt": {
+    "de": "Die Quittung konnte nicht heruntergeladen werden",
+    "es": "No se pudo descargar el recibo",
+    "fr": "Impossible de télécharger le reçu",
+    "pt": "Não foi possível transferir o recibo",
+    "it": "Impossibile scaricare la ricevuta"
   }
 }

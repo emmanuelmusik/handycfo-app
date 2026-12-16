@@ -171,6 +171,15 @@ export default function Invoices({ business, onOpenSettings }) {
     }
   }
 
+  async function handleReceipt(inv) {
+    setError('');
+    try {
+      await api.downloadInvoiceReceipt(inv.id);
+    } catch (err) {
+      setError(err.message || t('Could not download the receipt'));
+    }
+  }
+
   async function handleMarkPaid(inv) {
     setError('');
     try {
@@ -301,6 +310,9 @@ export default function Invoices({ business, onOpenSettings }) {
                         <button className="btn btn-sm" onClick={() => handleMarkPaid(inv)}>{t('Mark paid')}</button>
                       )}
                       <button className="btn btn-sm" title={t('Download as PDF')} onClick={() => handleDownload(inv)}>{t('PDF')}</button>
+                      {inv.status === 'Paid' && (
+                        <button className="btn btn-sm" title={t('Download the payment receipt as PDF')} onClick={() => handleReceipt(inv)}>{t('Receipt')}</button>
+                      )}
                       <button className="icon-btn" title={t('Delete invoice')} onClick={() => setToDelete(inv)}>
                         <Icon name="trash" size={14} strokeWidth={2} />
                       </button>

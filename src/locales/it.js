@@ -521,4 +521,6 @@ export default {
   "No logo yet": "Nessun logo",
   "Upload logo": "Carica logo",
   "Change logo": "Cambia logo",
+  "Download the payment receipt as PDF": "Scarica la ricevuta di pagamento in PDF",
+  "Could not download the receipt": "Impossibile scaricare la ricevuta",
 };

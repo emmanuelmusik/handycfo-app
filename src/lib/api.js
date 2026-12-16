@@ -102,6 +102,17 @@ export const api = {
     return downloadFile(`/invoices/${invoiceId}/pdf`, 'Invoice.pdf');
   },
 
+  // Payment receipt for a paid invoice.
+  downloadInvoiceReceipt: async (invoiceId) => {
+    if (Capacitor.isNativePlatform()) {
+      const { path } = await authedFetch(`/invoices/${invoiceId}/pdf-link`, { method: 'POST', body: JSON.stringify({ receipt: true }) });
+      const { Browser } = await import('@capacitor/browser');
+      await Browser.open({ url: `${API_URL}${path}` });
+      return;
+    }
+    return downloadFile(`/invoices/${invoiceId}/receipt`, 'Receipt.pdf');
+  },
+
   // Account
   deleteBusiness: (id) => del(`/businesses/${id}`),
   deleteAccount: (confirmEmail) => post('/account/delete', { confirmEmail }),
