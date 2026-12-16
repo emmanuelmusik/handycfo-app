@@ -406,6 +406,8 @@ function InvoiceModal({ business, contacts = [], invoice, existingItems, onClose
   const set = (k) => (e) => setF((x) => ({ ...x, [k]: e.target.value }));
   const setItem = (i, k) => (e) => setItems((arr) => arr.map((it, j) => (j === i ? { ...it, [k]: e.target.value } : it)));
   const rates = [...new Set([...(setup.rates.length ? setup.rates : []), defaultRate])];
+  // Only the very first, still empty line: the picker sits on top. After that it sits next to "Add line".
+  const firstEntry = items.length === 1 && !items[0].description.trim() && !items[0].unitPrice;
   const productById = (id) => products.find((p) => p.id === id);
   const lineImage = (it) => (it.productId ? productById(it.productId)?.image_thumb : null) || it.image || null;
   const anyPicture = items.some((it) => lineImage(it)) || products.some((p) => p.image_thumb);
@@ -537,6 +539,15 @@ function InvoiceModal({ business, contacts = [], invoice, existingItems, onClose
       {period && <div className="field"><label>{t('Service until')}</label><input type="date" value={f.serviceEnd} min={f.serviceDate} onChange={set('serviceEnd')} /></div>}
 
       <div className="sub-head">{t('Lines')}</div>
+      {products.length > 0 && firstEntry && (
+        <div className="field">
+          <label>{t('Add from your products')}</label>
+          <select value="" onChange={(e) => { addProduct(e.target.value); e.target.value = ''; }}>
+            <option value="">{t('Choose a product or service…')}</option>
+            {products.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+          </select>
+        </div>
+      )}
       <div className="items-table">
         <div className={`items-row items-head ${taxEnabled ? 'with-tax' : ''}`}>
           <span>{t('Description')}</span><span>{t('Qty')}</span><span>{t('Unit price')}</span><span>{t('Disc. %')}</span>{taxEnabled && <span>{t('Tax %')}</span>}<span className="amt">{t('Amount')}</span><span />
@@ -576,7 +587,7 @@ function InvoiceModal({ business, contacts = [], invoice, existingItems, onClose
         <button className="btn btn-sm" onClick={() => setItems((arr) => [...arr, emptyItem(defaultRate)])} disabled={items.length >= 50}>
           <Icon name="plus" size={13} strokeWidth={2} />{t('Add line')}
         </button>
-        {products.length > 0 && (
+        {products.length > 0 && !firstEntry && (
           <select className="add-product-select" aria-label={t('Add from your products')} value="" onChange={(e) => { addProduct(e.target.value); e.target.value = ''; }}>
             <option value="">{t('Add from your products')}…</option>
             {products.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
