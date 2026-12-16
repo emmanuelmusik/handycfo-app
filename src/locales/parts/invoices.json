@@ -810,5 +810,159 @@
     "fr": "Toutes",
     "pt": "Todas",
     "it": "Tutte"
+  },
+  "Discount": {
+    "de": "Rabatt",
+    "es": "Descuento",
+    "fr": "Remise",
+    "pt": "Desconto",
+    "it": "Sconto"
+  },
+  "No discount": {
+    "de": "Kein Rabatt",
+    "es": "Sin descuento",
+    "fr": "Aucune remise",
+    "pt": "Sem desconto",
+    "it": "Nessuno sconto"
+  },
+  "Percentage (%)": {
+    "de": "Prozent (%)",
+    "es": "Porcentaje (%)",
+    "fr": "Pourcentage (%)",
+    "pt": "Percentagem (%)",
+    "it": "Percentuale (%)"
+  },
+  "Fixed amount ({currency})": {
+    "de": "Fester Betrag ({currency})",
+    "es": "Importe fijo ({currency})",
+    "fr": "Montant fixe ({currency})",
+    "pt": "Valor fixo ({currency})",
+    "it": "Importo fisso ({currency})"
+  },
+  "Discount in %": {
+    "de": "Rabatt in %",
+    "es": "Descuento en %",
+    "fr": "Remise en %",
+    "pt": "Desconto em %",
+    "it": "Sconto in %"
+  },
+  "Discount amount": {
+    "de": "Rabattbetrag",
+    "es": "Importe del descuento",
+    "fr": "Montant de la remise",
+    "pt": "Valor do desconto",
+    "it": "Importo dello sconto"
+  },
+  "Discount ({value}%)": {
+    "de": "Rabatt ({value} %)",
+    "es": "Descuento ({value} %)",
+    "fr": "Remise ({value} %)",
+    "pt": "Desconto ({value} %)",
+    "it": "Sconto ({value} %)"
+  },
+  "Items total": {
+    "de": "Summe der Positionen",
+    "es": "Total de líneas",
+    "fr": "Total des lignes",
+    "pt": "Total das linhas",
+    "it": "Totale righe"
+  },
+  "Disc. %": {
+    "de": "Rabatt %",
+    "es": "Dto. %",
+    "fr": "Remise %",
+    "pt": "Desc. %",
+    "it": "Sconto %"
+  },
+  "Discount on this line, in %": {
+    "de": "Rabatt auf diese Position, in %",
+    "es": "Descuento en esta línea, en %",
+    "fr": "Remise sur cette ligne, en %",
+    "pt": "Desconto nesta linha, em %",
+    "it": "Sconto su questa riga, in %"
+  },
+  "The discount can not be more than 100 %.": {
+    "de": "Der Rabatt darf nicht mehr als 100 % betragen.",
+    "es": "El descuento no puede superar el 100 %.",
+    "fr": "La remise ne peut pas dépasser 100 %.",
+    "pt": "O desconto não pode ser superior a 100 %.",
+    "it": "Lo sconto non può superare il 100 %."
+  },
+  "Enter a valid discount.": {
+    "de": "Geben Sie einen gültigen Rabatt ein.",
+    "es": "Introduzca un descuento válido.",
+    "fr": "Saisissez une remise valide.",
+    "pt": "Introduza um desconto válido.",
+    "it": "Inserisci uno sconto valido."
+  },
+  "The discount is larger than the invoice total.": {
+    "de": "Der Rabatt ist höher als die Rechnungssumme.",
+    "es": "El descuento es mayor que el total de la factura.",
+    "fr": "La remise dépasse le total de la facture.",
+    "pt": "O desconto é superior ao total da fatura.",
+    "it": "Lo sconto supera il totale della fattura."
+  },
+  "A line discount must be between 0 and 100 %.": {
+    "de": "Ein Positionsrabatt muss zwischen 0 und 100 % liegen.",
+    "es": "El descuento de una línea debe estar entre 0 y 100 %.",
+    "fr": "La remise d'une ligne doit être comprise entre 0 et 100 %.",
+    "pt": "O desconto de uma linha deve estar entre 0 e 100 %.",
+    "it": "Lo sconto di una riga deve essere tra 0 e 100 %."
+  },
+  "Edit invoice": {
+    "de": "Rechnung bearbeiten",
+    "es": "Editar factura",
+    "fr": "Modifier la facture",
+    "pt": "Editar fatura",
+    "it": "Modifica fattura"
+  },
+  "Save changes": {
+    "de": "Änderungen speichern",
+    "es": "Guardar cambios",
+    "fr": "Enregistrer les modifications",
+    "pt": "Guardar alterações",
+    "it": "Salva modifiche"
+  },
+  "Save and send again": {
+    "de": "Speichern und erneut senden",
+    "es": "Guardar y enviar de nuevo",
+    "fr": "Enregistrer et renvoyer",
+    "pt": "Guardar e enviar novamente",
+    "it": "Salva e invia di nuovo"
+  },
+  "Changes saved.": {
+    "de": "Änderungen gespeichert.",
+    "es": "Cambios guardados.",
+    "fr": "Modifications enregistrées.",
+    "pt": "Alterações guardadas.",
+    "it": "Modifiche salvate."
+  },
+  "Company logo": {
+    "de": "Firmenlogo",
+    "es": "Logotipo de la empresa",
+    "fr": "Logo de l'entreprise",
+    "pt": "Logótipo da empresa",
+    "it": "Logo aziendale"
+  },
+  "No logo yet": {
+    "de": "Noch kein Logo",
+    "es": "Aún no hay logotipo",
+    "fr": "Pas encore de logo",
+    "pt": "Ainda sem logótipo",
+    "it": "Nessun logo"
+  },
+  "Upload logo": {
+    "de": "Logo hochladen",
+    "es": "Subir logotipo",
+    "fr": "Importer le logo",
+    "pt": "Carregar logótipo",
+    "it": "Carica logo"
+  },
+  "Change logo": {
+    "de": "Logo ändern",
+    "es": "Cambiar logotipo",
+    "fr": "Changer le logo",
+    "pt": "Alterar logótipo",
+    "it": "Cambia logo"
   }
 }

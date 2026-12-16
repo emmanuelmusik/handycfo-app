@@ -291,9 +291,7 @@ export default function Invoices({ business, onOpenSettings }) {
                   </td>
                   <td>
                     <div className="row-actions" style={{ gap: 6, alignItems: 'center' }}>
-                      {inv.status === 'Draft' && (
-                        <button className="btn btn-sm" onClick={() => openEdit(inv)}>{t('Edit')}</button>
-                      )}
+                      <button className="btn btn-sm" onClick={() => openEdit(inv)}>{t('Edit')}</button>
                       {inv.status !== 'Paid' && (
                         <button className="btn btn-sm btn-primary" onClick={() => setToSend(inv)}>
                           {inv.status === 'Draft' ? t('Send') : t('Send again')}
@@ -326,7 +324,7 @@ export default function Invoices({ business, onOpenSettings }) {
             const res = editing ? await saveDraft(editing.invoice.id, fields) : await createInvoice(fields);
             setShowCreate(false);
             setEditing(null);
-            setNotice(describeSaved(res, t('Saved as a draft.')));
+            setNotice(describeSaved(res, editing && editing.invoice.status !== 'Draft' ? t('Changes saved.') : t('Saved as a draft.')));
             if (sendNow) setToSend(res.invoice);
           }}
         />
@@ -357,7 +355,7 @@ export default function Invoices({ business, onOpenSettings }) {
   );
 }
 
-const emptyItem = (rate) => ({ description: '', quantity: '1', unitPrice: '', taxRate: String(rate ?? 0) });
+const emptyItem = (rate) => ({ description: '', quantity: '1', unitPrice: '', discountPercent: '', taxRate: String(rate ?? 0) });
 const num = (v) => { const n = parseFloat(String(v).replace(',', '.')); return Number.isNaN(n) ? 0 : n; };
 
 function InvoiceModal({ business, contacts = [], invoice, existingItems, onClose, onSave }) {
@@ -380,9 +378,11 @@ function InvoiceModal({ business, contacts = [], invoice, existingItems, onClose
   });
   const [period, setPeriod] = useState(!!invoice?.service_end_date);
   const [includeTax, setIncludeTax] = useState(!!invoice?.prices_include_tax);
+  const [discType, setDiscType] = useState(invoice?.discount_type || 'none');
+  const [discValue, setDiscValue] = useState(invoice?.discount_type && Number(invoice.discount_value) > 0 ? String(Number(invoice.discount_value)) : '');
   const [forceFull, setForceFull] = useState(invoice?.invoice_mode === 'full' && !setup.smallValue);
   const [items, setItems] = useState(() => (existingItems?.length
-    ? existingItems.map((i) => ({ description: i.description, quantity: String(Number(i.quantity)), unitPrice: String(Number(i.unit_price)), taxRate: String(Number(i.tax_rate)) }))
+    ? existingItems.map((i) => ({ description: i.description, quantity: String(Number(i.quantity)), unitPrice: String(Number(i.unit_price)), discountPercent: Number(i.discount_percent) > 0 ? String(Number(i.discount_percent)) : '', taxRate: String(Number(i.tax_rate)) }))
     : [emptyItem(defaultRate)]));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -391,8 +391,8 @@ function InvoiceModal({ business, contacts = [], invoice, existingItems, onClose
   const rates = [...new Set([...(setup.rates.length ? setup.rates : []), defaultRate])];
 
   const calc = useMemo(
-    () => computeInvoice(items.map((i) => ({ description: i.description, quantity: num(i.quantity), unitPrice: num(i.unitPrice), taxRate: num(i.taxRate) })), { includeTax: taxEnabled && includeTax, taxEnabled }),
-    [items, includeTax, taxEnabled]
+    () => computeInvoice(items.map((i) => ({ description: i.description, quantity: num(i.quantity), unitPrice: num(i.unitPrice), taxRate: num(i.taxRate), discountPercent: num(i.discountPercent) })), { includeTax: taxEnabled && includeTax, taxEnabled, discount: discType === 'none' ? null : { type: discType, value: num(discValue) } }),
+    [items, includeTax, taxEnabled, discType, discValue]
   );
   const money = (cents) => fmtMoney(cents / 100, currency);
 
@@ -416,6 +416,10 @@ function InvoiceModal({ business, contacts = [], invoice, existingItems, onClose
     if (f.due < f.issue) return setError(t('The due date can not be before the issue date.'));
     if (items.some((i) => !i.description.trim())) return setError(t('Every line needs a description.'));
     if (items.some((i) => !(num(i.quantity) > 0))) return setError(t('Every line needs a quantity above zero.'));
+    if (items.some((i) => num(i.discountPercent) < 0 || num(i.discountPercent) > 100)) return setError(t('A line discount must be between 0 and 100 %.'));
+    if (discType === 'percent' && num(discValue) > 100) return setError(t('The discount can not be more than 100 %.'));
+    if (discType !== 'none' && num(discValue) < 0) return setError(t('Enter a valid discount.'));
+    if (discType === 'amount' && Math.round(num(discValue) * 100) > calc.itemsTotalCents) return setError(t('The discount is larger than the invoice total.'));
     setBusy(true);
     try {
       await onSave({
@@ -426,8 +430,9 @@ function InvoiceModal({ business, contacts = [], invoice, existingItems, onClose
         issueDate: f.issue, dueDate: f.due,
         serviceDate: f.serviceDate || null, serviceEndDate: period ? f.serviceEnd || null : null,
         currency, language: f.language, notes: f.notes, pricesIncludeTax: taxEnabled && includeTax,
+        discountType: discType === 'none' || !(num(discValue) > 0) ? null : discType, discountValue: discType === 'none' ? 0 : num(discValue),
         mode: forceFull ? 'full' : 'auto',
-        items: items.map((i) => ({ description: i.description.trim(), quantity: num(i.quantity), unitPrice: num(i.unitPrice), taxRate: taxEnabled ? num(i.taxRate) : 0 })),
+        items: items.map((i) => ({ description: i.description.trim(), quantity: num(i.quantity), unitPrice: num(i.unitPrice), discountPercent: num(i.discountPercent), taxRate: taxEnabled ? num(i.taxRate) : 0 })),
       }, sendNow);
     } catch (err) {
       setError(err.message || t('Could not save the invoice'));
@@ -437,14 +442,14 @@ function InvoiceModal({ business, contacts = [], invoice, existingItems, onClose
 
   return (
     <Modal
-      title={edit ? t('Edit draft invoice') : t('Create new invoice')}
+      title={edit ? (invoice.status === 'Draft' ? t('Edit draft invoice') : t('Edit invoice')) : t('Create new invoice')}
       onClose={onClose}
       maxWidth={680}
       footer={
         <>
           <button className="btn" onClick={onClose} disabled={busy}>{t('Cancel')}</button>
-          <button className="btn" onClick={() => submit(false)} disabled={busy}>{busy ? t('Saving…') : t('Save draft')}</button>
-          <button className="btn btn-primary" onClick={() => submit(true)} disabled={busy}>{t('Save and send')}</button>
+          <button className="btn" onClick={() => submit(false)} disabled={busy}>{busy ? t('Saving…') : (edit && invoice.status !== 'Draft') ? t('Save changes') : t('Save draft')}</button>
+          <button className="btn btn-primary" onClick={() => submit(true)} disabled={busy}>{(edit && invoice.status !== 'Draft') ? t('Save and send again') : t('Save and send')}</button>
         </>
       }
     >
@@ -494,13 +499,14 @@ function InvoiceModal({ business, contacts = [], invoice, existingItems, onClose
       <div className="sub-head">{t('Lines')}</div>
       <div className="items-table">
         <div className={`items-row items-head ${taxEnabled ? 'with-tax' : ''}`}>
-          <span>{t('Description')}</span><span>{t('Qty')}</span><span>{t('Unit price')}</span>{taxEnabled && <span>{t('Tax %')}</span>}<span className="amt">{t('Amount')}</span><span />
+          <span>{t('Description')}</span><span>{t('Qty')}</span><span>{t('Unit price')}</span><span>{t('Disc. %')}</span>{taxEnabled && <span>{t('Tax %')}</span>}<span className="amt">{t('Amount')}</span><span />
         </div>
         {items.map((it, i) => (
           <div className={`items-row ${taxEnabled ? 'with-tax' : ''}`} key={i}>
-            <input type="text" placeholder={t('What you sold')} value={it.description} onChange={setItem(i, 'description')} />
+            <textarea rows={3} maxLength={1000} placeholder={t('What you sold')} value={it.description} onChange={setItem(i, 'description')} />
             <input type="text" inputMode="decimal" value={it.quantity} onChange={setItem(i, 'quantity')} />
             <input type="text" inputMode="decimal" placeholder="0.00" value={it.unitPrice} onChange={setItem(i, 'unitPrice')} />
+            <input type="text" inputMode="decimal" placeholder={t('Disc. %')} title={t('Discount on this line, in %')} value={it.discountPercent} onChange={setItem(i, 'discountPercent')} />
             {taxEnabled && (rates.length ? (
               <select value={it.taxRate} onChange={setItem(i, 'taxRate')}>
                 {[...new Set([...rates, num(it.taxRate)])].map((r) => <option key={r} value={r}>{r}%</option>)}
@@ -508,7 +514,7 @@ function InvoiceModal({ business, contacts = [], invoice, existingItems, onClose
             ) : (
               <input type="text" inputMode="decimal" value={it.taxRate} onChange={setItem(i, 'taxRate')} />
             ))}
-            <span className="amt items-amount">{money(calc.lines[i]?.grossCents ?? 0)}</span>
+            <span className="amt items-amount">{money(calc.lines[i]?.amountCents ?? 0)}</span>
             <button className="icon-btn" title={t('Remove line')} disabled={items.length === 1} onClick={() => setItems((arr) => arr.filter((_, j) => j !== i))}>
               <Icon name="close" size={14} strokeWidth={2} />
             </button>
@@ -525,7 +531,26 @@ function InvoiceModal({ business, contacts = [], invoice, existingItems, onClose
         </label>
       )}
 
+      <div className="field-row discount-row">
+        <div className="field">
+          <label>{t('Discount')}</label>
+          <select value={discType} onChange={(e) => setDiscType(e.target.value)}>
+            <option value="none">{t('No discount')}</option>
+            <option value="percent">{t('Percentage (%)')}</option>
+            <option value="amount">{t('Fixed amount ({currency})', { currency })}</option>
+          </select>
+        </div>
+        {discType !== 'none' && (
+          <div className="field">
+            <label>{discType === 'percent' ? t('Discount in %') : t('Discount amount')}</label>
+            <input type="text" inputMode="decimal" placeholder={discType === 'percent' ? '10' : '0.00'} value={discValue} onChange={(e) => setDiscValue(e.target.value)} />
+          </div>
+        )}
+      </div>
+
       <div className="totals-box">
+        {calc.discountCents > 0 && <div><span>{t('Items total')}</span><span>{money(calc.itemsTotalCents)}</span></div>}
+        {calc.discountCents > 0 && <div><span>{discType === 'percent' ? t('Discount ({value}%)', { value: num(discValue) }) : t('Discount')}</span><span>−{money(calc.discountCents)}</span></div>}
         {taxEnabled && <div><span>{t('Net')}</span><span>{money(calc.netCents)}</span></div>}
         {taxEnabled && calc.groups.filter((g) => g.rate > 0 || g.vatCents > 0).map((g) => (
           <div key={g.rate}><span>{t('Tax {rate}%', { rate: g.rate })}</span><span>{money(g.vatCents)}</span></div>
