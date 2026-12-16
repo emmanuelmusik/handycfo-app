@@ -1132,3 +1132,11 @@ body::before {
   input, select, textarea { font-size: 16px !important; }
 }
 html { touch-action: manipulation; -webkit-text-size-adjust: 100%; }
+
+/* company logo in the business profile */
+.logo-row { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-bottom: 6px; }
+.logo-preview { width: 150px; height: 64px; border: 1px dashed var(--border, #d9dde3); border-radius: 10px; display: flex; align-items: center; justify-content: center; background: #fff; overflow: hidden; }
+.logo-preview img { max-width: 100%; max-height: 100%; object-fit: contain; }
+.logo-preview span { font-size: 12px; color: #8a919c; }
+.logo-actions { display: flex; gap: 8px; align-items: center; }
+.logo-pick { cursor: pointer; }

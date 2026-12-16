@@ -7,6 +7,7 @@ import Icon from '../components/layout/Icon';
 import { usePlan } from '../lib/plan';
 import { hasMediaConsent, withdrawMediaConsent } from '../lib/consent';
 import { useT, UI_LANGUAGES } from '../lib/i18n';
+import { makeLogoThumb } from '../lib/logo';
 import { COUNTRIES, TAX_MODES, INVOICE_LANGUAGES, setupFor, ibanValid, cleanIban, formatIban } from '../lib/countries';
 
 const PROFILE_KEYS = [
@@ -14,6 +15,7 @@ const PROFILE_KEYS = [
   'tax_number', 'vat_number', 'tax_mode', 'default_tax_rate', 'payment_terms_days',
   'bank_holder', 'bank_iban', 'bank_bic', 'bank_name', 'bank_account_number', 'bank_routing_code',
   'contact_email', 'contact_phone', 'website', 'invoice_prefix', 'invoice_start_number', 'invoice_language', 'invoice_footer',
+  'logo_thumb',
 ];
 const NUMERIC = ['default_tax_rate', 'payment_terms_days', 'invoice_start_number'];
 
@@ -53,6 +55,19 @@ function BusinessProfile({ business, onUpdateBusiness }) {
   }
 
   const taxOn = form.tax_mode === 'vat' || form.tax_mode === 'sales_tax';
+
+  async function pickLogo(e) {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    setError('');
+    try {
+      const thumb = await makeLogoThumb(file);
+      setForm((f) => ({ ...f, logo_thumb: thumb }));
+    } catch (err) {
+      setError(err.message || t('That logo could not be used.'));
+    }
+  }
 
   async function save() {
     setError('');
@@ -138,6 +153,21 @@ function BusinessProfile({ business, onUpdateBusiness }) {
         <Icon name="chevron" size={18} strokeWidth={2} className={`collapse-chevron ${open ? 'open' : ''}`} />
       </button>
       {open && <div className="collapse-body">
+
+      <div className="sub-head">{t('Logo')}</div>
+      <div className="logo-row">
+        <div className="logo-preview">
+          {form.logo_thumb ? <img src={form.logo_thumb} alt={t('Company logo')} /> : <span>{t('No logo yet')}</span>}
+        </div>
+        <div className="logo-actions">
+          <label className="btn logo-pick">
+            {form.logo_thumb ? t('Change logo') : t('Upload logo')}
+            <input type="file" accept="image/png,image/jpeg,image/webp" onChange={pickLogo} hidden />
+          </label>
+          {form.logo_thumb && <button type="button" className="btn btn-ghost" onClick={() => setForm((f) => ({ ...f, logo_thumb: '' }))}>{t('Remove')}</button>}
+        </div>
+      </div>
+      <p className="sub-note">{t('Shown at the top of your invoices. A small copy is saved; your original picture is not kept. Press Save changes to apply.')}</p>
 
       <div className="sub-head">{t('Business')}</div>
       <div className="field-row">
