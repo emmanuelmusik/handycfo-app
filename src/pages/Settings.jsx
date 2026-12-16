@@ -15,7 +15,6 @@ const PROFILE_KEYS = [
   'tax_number', 'vat_number', 'tax_mode', 'default_tax_rate', 'payment_terms_days',
   'bank_holder', 'bank_iban', 'bank_bic', 'bank_name', 'bank_account_number', 'bank_routing_code',
   'contact_email', 'contact_phone', 'website', 'invoice_prefix', 'invoice_start_number', 'invoice_language', 'invoice_footer',
-  'logo_thumb',
 ];
 const NUMERIC = ['default_tax_rate', 'payment_terms_days', 'invoice_start_number'];
 
@@ -56,51 +55,25 @@ function BusinessProfile({ business, onUpdateBusiness }) {
 
   const taxOn = form.tax_mode === 'vat' || form.tax_mode === 'sales_tax';
 
+  const [logoBusy, setLogoBusy] = useState(false);
+  const [logoMsg, setLogoMsg] = useState('');
+  const [logoErr, setLogoErr] = useState('');
+  async function saveLogo(value) {
+    setLogoErr(''); setLogoMsg(''); setLogoBusy(true);
+    try {
+      await onUpdateBusiness(business.id, { logo_thumb: value });
+      setLogoMsg(value ? t('Logo saved. It will appear on your invoices.') : t('Logo removed.'));
+      setTimeout(() => setLogoMsg(''), 3500);
+    } catch (err) {
+      setLogoErr(err.message || t('Could not save the logo'));
+    } finally { setLogoBusy(false); }
+  }
   async function pickLogo(e) {
     const file = e.target.files?.[0];
     e.target.value = '';
     if (!file) return;
-    setError('');
-    try {
-      const thumb = await makeLogoThumb(file);
-      setForm((f) => ({ ...f, logo_thumb: thumb }));
-    } catch (err) {
-      setError(err.message || t('That logo could not be used.'));
-    }
-  }
-
-  async function save() {
-    setError('');
-    if (!form.name.trim()) return setError(t('The business needs a name.'));
-    if (setup.bank === 'iban' && form.bank_iban.trim() && !ibanValid(form.bank_iban)) {
-      return setError(t('That IBAN does not look right. Please check it for typos.'));
-    }
-    const patch = {};
-    for (const k of PROFILE_KEYS) {
-      const v = String(form[k] ?? '').trim();
-      if (NUMERIC.includes(k)) {
-        const n = Number(v);
-        patch[k] = v === '' || Number.isNaN(n) ? null : n;
-      } else patch[k] = v === '' ? null : v;
-    }
-    if (patch.bank_iban) patch.bank_iban = cleanIban(patch.bank_iban);
-    if (patch.invoice_prefix) patch.invoice_prefix = patch.invoice_prefix.toUpperCase().replace(/[^A-Z0-9-]/g, '').slice(0, 10);
-    if (!patch.invoice_prefix) patch.invoice_prefix = 'INV';
-    if (!patch.invoice_start_number || patch.invoice_start_number < 1) patch.invoice_start_number = 1;
-    if (patch.payment_terms_days === null || patch.payment_terms_days < 0) patch.payment_terms_days = 14;
-    if (patch.default_tax_rate === null) patch.default_tax_rate = 0;
-    patch.name = form.name.trim();
-    setSaving(true);
-    try {
-      const updated = await onUpdateBusiness(business.id, patch);
-      setForm(formFrom(updated));
-      setSaved(true);
-      setTimeout(() => setSaved(false), 2500);
-    } catch (err) {
-      setError(err.message || t('Could not save your changes'));
-    } finally {
-      setSaving(false);
-    }
+    setLogoErr('');
+    try { await saveLogo(await makeLogoThumb(file)); } catch (err) { setLogoErr(err.message || t('That logo could not be used.')); }
   }
 
   const bankFields = () => {
@@ -144,6 +117,25 @@ function BusinessProfile({ business, onUpdateBusiness }) {
   };
 
   return (
+    <>
+    <div className="panel settings-card logo-card">
+      <span className="section-title" style={{ margin: 0 }}>{t('Company logo')}</span>
+      <div className="logo-row">
+        <div className="logo-preview">
+          {business.logo_thumb ? <img src={business.logo_thumb} alt={t('Company logo')} /> : <span>{t('No logo yet')}</span>}
+        </div>
+        <div className="logo-actions">
+          <label className="btn logo-pick" aria-disabled={logoBusy}>
+            {logoBusy ? t('Saving…') : business.logo_thumb ? t('Change logo') : t('Upload logo')}
+            <input type="file" accept="image/png,image/jpeg,image/webp" onChange={pickLogo} disabled={logoBusy} hidden />
+          </label>
+          {business.logo_thumb && <button type="button" className="btn btn-ghost" disabled={logoBusy} onClick={() => saveLogo(null)}>{t('Remove')}</button>}
+        </div>
+      </div>
+      <p className="sub-note">{t('Printed at the top of your invoices. Only a small copy is saved; your original picture is not kept.')}</p>
+      {logoMsg && <p style={{ color: 'var(--green, #1a7f4b)', fontSize: 13, margin: '6px 0 0' }}>{logoMsg}</p>}
+      {logoErr && <p style={{ color: 'var(--red)', fontSize: 13, margin: '6px 0 0' }}>{logoErr}</p>}
+    </div>
     <div className="panel settings-card profile-card">
       <button className="collapse-head" onClick={() => setOpen((o) => !o)} aria-expanded={open}>
         <span>
@@ -153,21 +145,6 @@ function BusinessProfile({ business, onUpdateBusiness }) {
         <Icon name="chevron" size={18} strokeWidth={2} className={`collapse-chevron ${open ? 'open' : ''}`} />
       </button>
       {open && <div className="collapse-body">
-
-      <div className="sub-head">{t('Logo')}</div>
-      <div className="logo-row">
-        <div className="logo-preview">
-          {form.logo_thumb ? <img src={form.logo_thumb} alt={t('Company logo')} /> : <span>{t('No logo yet')}</span>}
-        </div>
-        <div className="logo-actions">
-          <label className="btn logo-pick">
-            {form.logo_thumb ? t('Change logo') : t('Upload logo')}
-            <input type="file" accept="image/png,image/jpeg,image/webp" onChange={pickLogo} hidden />
-          </label>
-          {form.logo_thumb && <button type="button" className="btn btn-ghost" onClick={() => setForm((f) => ({ ...f, logo_thumb: '' }))}>{t('Remove')}</button>}
-        </div>
-      </div>
-      <p className="sub-note">{t('Shown at the top of your invoices. A small copy is saved; your original picture is not kept. Press Save changes to apply.')}</p>
 
       <div className="sub-head">{t('Business')}</div>
       <div className="field-row">
@@ -266,6 +243,7 @@ function BusinessProfile({ business, onUpdateBusiness }) {
       </button>
       </div>}
     </div>
+    </>
   );
 }
 
