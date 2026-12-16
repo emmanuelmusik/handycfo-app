@@ -1143,3 +1143,15 @@ html { touch-action: manipulation; -webkit-text-size-adjust: 100%; }
 .logo-preview span { font-size: 12px; color: #8a919c; }
 .logo-actions { display: flex; gap: 8px; align-items: center; }
 .logo-pick { cursor: pointer; }
+
+/* Products and services */
+.product-list { display: flex; flex-direction: column; }
+.product-item { display: flex; align-items: center; gap: 12px; padding: 8px 0; border-top: 1px solid var(--border, #e6e8ec); }
+.product-thumb { width: 40px; height: 40px; border-radius: 8px; background: #f3f4f6; overflow: hidden; flex: none; }
+.product-thumb img { width: 100%; height: 100%; object-fit: cover; }
+.product-main { flex: 1; min-width: 0; display: flex; flex-direction: column; text-align: left; background: none; border: 0; padding: 0; cursor: pointer; color: inherit; font: inherit; }
+.product-name { font-weight: 600; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.product-sub { font-size: 12.5px; color: var(--text-soft); }
+.product-preview { width: 84px; height: 84px; }
+.line-extra { display: flex; align-items: center; gap: 10px; margin: 2px 0 10px; font-size: 12.5px; }
+.line-thumb { width: 28px; height: 28px; border-radius: 6px; object-fit: cover; }

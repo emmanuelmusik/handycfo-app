@@ -9,6 +9,8 @@ import { useT } from '../lib/i18n';
 import { usePlan } from '../lib/plan';
 import { COUNTRIES, INVOICE_LANGUAGES, setupFor } from '../lib/countries';
 import { computeInvoice } from '../lib/invoiceMath';
+import ProductModal from '../components/ProductModal';
+import { useProducts } from '../hooks/useProducts';
 
 const FILTERS = [
   { key: 'all', label: 'All' },
@@ -367,7 +369,7 @@ export default function Invoices({ business, onOpenSettings }) {
   );
 }
 
-const emptyItem = (rate) => ({ description: '', quantity: '1', unitPrice: '', discountPercent: '', taxRate: String(rate ?? 0) });
+const emptyItem = (rate) => ({ description: '', quantity: '1', unitPrice: '', discountPercent: '', taxRate: String(rate ?? 0), productId: null, lineId: null, image: null });
 const num = (v) => { const n = parseFloat(String(v).replace(',', '.')); return Number.isNaN(n) ? 0 : n; };
 
 function InvoiceModal({ business, contacts = [], invoice, existingItems, onClose, onSave }) {
@@ -394,13 +396,39 @@ function InvoiceModal({ business, contacts = [], invoice, existingItems, onClose
   const [discValue, setDiscValue] = useState(invoice?.discount_type && Number(invoice.discount_value) > 0 ? String(Number(invoice.discount_value)) : '');
   const [forceFull, setForceFull] = useState(invoice?.invoice_mode === 'full' && !setup.smallValue);
   const [items, setItems] = useState(() => (existingItems?.length
-    ? existingItems.map((i) => ({ description: i.description, quantity: String(Number(i.quantity)), unitPrice: String(Number(i.unit_price)), discountPercent: Number(i.discount_percent) > 0 ? String(Number(i.discount_percent)) : '', taxRate: String(Number(i.tax_rate)) }))
+    ? existingItems.map((i) => ({ description: i.description, quantity: String(Number(i.quantity)), unitPrice: String(Number(i.unit_price)), discountPercent: Number(i.discount_percent) > 0 ? String(Number(i.discount_percent)) : '', taxRate: String(Number(i.tax_rate)), productId: i.product_id || null, lineId: i.id || null, image: i.image_thumb || null }))
     : [emptyItem(defaultRate)]));
+  const { products, refetch: refetchProducts } = useProducts(business.id);
+  const [showPictures, setShowPictures] = useState(!!invoice?.show_pictures);
+  const [productDraft, setProductDraft] = useState(null); // {index, product} while saving a line as a product
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const set = (k) => (e) => setF((x) => ({ ...x, [k]: e.target.value }));
   const setItem = (i, k) => (e) => setItems((arr) => arr.map((it, j) => (j === i ? { ...it, [k]: e.target.value } : it)));
   const rates = [...new Set([...(setup.rates.length ? setup.rates : []), defaultRate])];
+  const productById = (id) => products.find((p) => p.id === id);
+  const lineImage = (it) => (it.productId ? productById(it.productId)?.image_thumb : null) || it.image || null;
+  const anyPicture = items.some((it) => lineImage(it)) || products.some((p) => p.image_thumb);
+
+  // Fills the first empty line with the product, or adds a new line.
+  function addProduct(id) {
+    const p = productById(id);
+    if (!p) return;
+    const line = {
+      description: p.description ? `${p.name}\n${p.description}` : p.name, quantity: '1', unitPrice: String(Number(p.unit_price)),
+      discountPercent: '', taxRate: String(taxEnabled ? Number(p.tax_rate) : 0), productId: p.id, lineId: null, image: null,
+    };
+    setItems((arr) => {
+      const empty = arr.findIndex((it) => !it.description.trim() && !it.unitPrice);
+      if (empty >= 0) return arr.map((it, j) => (j === empty ? line : it));
+      return arr.length >= 50 ? arr : [...arr, line];
+    });
+  }
+  function saveLineAsProduct(i) {
+    const it = items[i];
+    const [first, ...rest] = it.description.trim().split('\n');
+    setProductDraft({ index: i, product: { name: first.slice(0, 120), description: rest.join('\n').trim(), unit_price: it.unitPrice, tax_rate: num(it.taxRate), image_thumb: null } });
+  }
 
   const calc = useMemo(
     () => computeInvoice(items.map((i) => ({ description: i.description, quantity: num(i.quantity), unitPrice: num(i.unitPrice), taxRate: num(i.taxRate), discountPercent: num(i.discountPercent) })), { includeTax: taxEnabled && includeTax, taxEnabled, discount: discType === 'none' ? null : { type: discType, value: num(discValue) } }),
@@ -443,8 +471,8 @@ function InvoiceModal({ business, contacts = [], invoice, existingItems, onClose
         serviceDate: f.serviceDate || null, serviceEndDate: period ? f.serviceEnd || null : null,
         currency, language: f.language, notes: f.notes, pricesIncludeTax: taxEnabled && includeTax,
         discountType: discType === 'none' || !(num(discValue) > 0) ? null : discType, discountValue: discType === 'none' ? 0 : num(discValue),
-        mode: forceFull ? 'full' : 'auto',
-        items: items.map((i) => ({ description: i.description.trim(), quantity: num(i.quantity), unitPrice: num(i.unitPrice), discountPercent: num(i.discountPercent), taxRate: taxEnabled ? num(i.taxRate) : 0 })),
+        mode: forceFull ? 'full' : 'auto', showPictures: showPictures && anyPicture,
+        items: items.map((i) => ({ productId: i.productId || undefined, lineId: i.lineId || undefined, description: i.description.trim(), quantity: num(i.quantity), unitPrice: num(i.unitPrice), discountPercent: num(i.discountPercent), taxRate: taxEnabled ? num(i.taxRate) : 0 })),
       }, sendNow);
     } catch (err) {
       setError(err.message || t('Could not save the invoice'));
@@ -509,12 +537,22 @@ function InvoiceModal({ business, contacts = [], invoice, existingItems, onClose
       {period && <div className="field"><label>{t('Service until')}</label><input type="date" value={f.serviceEnd} min={f.serviceDate} onChange={set('serviceEnd')} /></div>}
 
       <div className="sub-head">{t('Lines')}</div>
+      {products.length > 0 && (
+        <div className="field">
+          <label>{t('Add from your products')}</label>
+          <select value="" onChange={(e) => { addProduct(e.target.value); e.target.value = ''; }}>
+            <option value="">{t('Choose a product or service…')}</option>
+            {products.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+          </select>
+        </div>
+      )}
       <div className="items-table">
         <div className={`items-row items-head ${taxEnabled ? 'with-tax' : ''}`}>
           <span>{t('Description')}</span><span>{t('Qty')}</span><span>{t('Unit price')}</span><span>{t('Disc. %')}</span>{taxEnabled && <span>{t('Tax %')}</span>}<span className="amt">{t('Amount')}</span><span />
         </div>
         {items.map((it, i) => (
-          <div className={`items-row ${taxEnabled ? 'with-tax' : ''}`} key={i}>
+          <div className="items-block" key={i}>
+          <div className={`items-row ${taxEnabled ? 'with-tax' : ''}`}>
             <textarea rows={3} maxLength={1000} placeholder={t('What you sold')} value={it.description} onChange={setItem(i, 'description')} />
             <input type="text" inputMode="decimal" value={it.quantity} onChange={setItem(i, 'quantity')} />
             <input type="text" inputMode="decimal" placeholder="0.00" value={it.unitPrice} onChange={setItem(i, 'unitPrice')} />
@@ -531,6 +569,16 @@ function InvoiceModal({ business, contacts = [], invoice, existingItems, onClose
               <Icon name="close" size={14} strokeWidth={2} />
             </button>
           </div>
+          {(lineImage(it) || it.description.trim()) && (
+            <div className="line-extra">
+              {lineImage(it) && <img className="line-thumb" src={lineImage(it)} alt="" />}
+              {it.productId && productById(it.productId) && <span className="cell-soft">{t('From your products')}</span>}
+              {!it.productId && it.description.trim() && (
+                <button type="button" className="link-btn" onClick={() => saveLineAsProduct(i)}>{t('Save to my products')}</button>
+              )}
+            </div>
+          )}
+          </div>
         ))}
       </div>
       <button className="btn btn-sm" style={{ marginTop: 8 }} onClick={() => setItems((arr) => [...arr, emptyItem(defaultRate)])} disabled={items.length >= 50}>
@@ -540,6 +588,13 @@ function InvoiceModal({ business, contacts = [], invoice, existingItems, onClose
         <label className="check-line">
           <input type="checkbox" checked={includeTax} onChange={(e) => setIncludeTax(e.target.checked)} />
           <span>{t('The prices I entered already include tax')}</span>
+        </label>
+      )}
+
+      {anyPicture && (
+        <label className="check-line">
+          <input type="checkbox" checked={showPictures} onChange={(e) => setShowPictures(e.target.checked)} />
+          <span>{t('Show product pictures on this invoice')}</span>
         </label>
       )}
 
@@ -597,6 +652,16 @@ function InvoiceModal({ business, contacts = [], invoice, existingItems, onClose
         <textarea rows={2} value={f.notes} onChange={set('notes')} />
       </div>
       {error && <p style={{ color: 'var(--red)', fontSize: 13, marginBottom: 0 }}>{error}</p>}
+      {productDraft && (
+        <ProductModal businessId={business.id} product={productDraft.product} taxEnabled={taxEnabled} rates={rates} defaultRate={defaultRate}
+          onClose={() => setProductDraft(null)}
+          onSaved={async (saved) => {
+            const idx = productDraft.index;
+            setItems((arr) => arr.map((it, j) => (j === idx ? { ...it, productId: saved.id, image: null } : it)));
+            await refetchProducts();
+            setProductDraft(null);
+          }} />
+      )}
     </Modal>
   );
 }

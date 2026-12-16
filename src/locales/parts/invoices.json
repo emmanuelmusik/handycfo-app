@@ -985,5 +985,187 @@
     "fr": "Impossible de télécharger le reçu",
     "pt": "Não foi possível transferir o recibo",
     "it": "Impossibile scaricare la ricevuta"
+  },
+  "Products and services": {
+    "de": "Produkte und Leistungen",
+    "es": "Productos y servicios",
+    "fr": "Produits et services",
+    "pt": "Produtos e serviços",
+    "it": "Prodotti e servizi"
+  },
+  "Add": {
+    "de": "Hinzufügen",
+    "es": "Añadir",
+    "fr": "Ajouter",
+    "pt": "Adicionar",
+    "it": "Aggiungi"
+  },
+  "Keep what you sell here and pick it when you write an invoice. An invoice line keeps its own copy, so changing a product never changes an invoice you already made.": {
+    "de": "Speichern Sie hier, was Sie verkaufen, und wählen Sie es beim Schreiben einer Rechnung aus. Eine Rechnungszeile behält ihre eigene Kopie, daher ändert eine Produktänderung nie eine bereits erstellte Rechnung.",
+    "es": "Guarda aquí lo que vendes y elígelo al escribir una factura. Cada línea de factura conserva su propia copia, así que cambiar un producto nunca modifica una factura ya creada.",
+    "fr": "Gardez ici ce que vous vendez et choisissez-le en rédigeant une facture. Une ligne de facture garde sa propre copie : modifier un produit ne change jamais une facture déjà créée.",
+    "pt": "Guarde aqui o que vende e escolha ao criar uma fatura. Cada linha da fatura mantém a sua própria cópia, por isso alterar um produto nunca muda uma fatura já criada.",
+    "it": "Salva qui ciò che vendi e scegli quando scrivi una fattura. Ogni riga della fattura mantiene la sua copia, quindi modificare un prodotto non cambia mai una fattura già creata."
+  },
+  "No products yet.": {
+    "de": "Noch keine Produkte.",
+    "es": "Aún no hay productos.",
+    "fr": "Pas encore de produits.",
+    "pt": "Ainda sem produtos.",
+    "it": "Nessun prodotto ancora."
+  },
+  "Could not delete the product": {
+    "de": "Das Produkt konnte nicht gelöscht werden",
+    "es": "No se pudo eliminar el producto",
+    "fr": "Impossible de supprimer le produit",
+    "pt": "Não foi possível eliminar o produto",
+    "it": "Impossibile eliminare il prodotto"
+  },
+  "Delete product": {
+    "de": "Produkt löschen",
+    "es": "Eliminar producto",
+    "fr": "Supprimer le produit",
+    "pt": "Eliminar produto",
+    "it": "Elimina prodotto"
+  },
+  "Delete \"{name}\" from your products? Invoices you already made are not changed.": {
+    "de": "„{name}“ aus Ihren Produkten löschen? Bereits erstellte Rechnungen bleiben unverändert.",
+    "es": "¿Eliminar «{name}» de tus productos? Las facturas ya creadas no cambian.",
+    "fr": "Supprimer « {name} » de vos produits ? Les factures déjà créées ne changent pas.",
+    "pt": "Eliminar «{name}» dos seus produtos? As faturas já criadas não são alteradas.",
+    "it": "Eliminare «{name}» dai tuoi prodotti? Le fatture già create non cambiano."
+  },
+  "Edit product": {
+    "de": "Produkt bearbeiten",
+    "es": "Editar producto",
+    "fr": "Modifier le produit",
+    "pt": "Editar produto",
+    "it": "Modifica prodotto"
+  },
+  "New product or service": {
+    "de": "Neues Produkt oder neue Leistung",
+    "es": "Nuevo producto o servicio",
+    "fr": "Nouveau produit ou service",
+    "pt": "Novo produto ou serviço",
+    "it": "Nuovo prodotto o servizio"
+  },
+  "Description (optional)": {
+    "de": "Beschreibung (optional)",
+    "es": "Descripción (opcional)",
+    "fr": "Description (facultatif)",
+    "pt": "Descrição (opcional)",
+    "it": "Descrizione (facoltativa)"
+  },
+  "Printed under the name on the invoice": {
+    "de": "Wird unter dem Namen auf der Rechnung gedruckt",
+    "es": "Se imprime bajo el nombre en la factura",
+    "fr": "Imprimé sous le nom sur la facture",
+    "pt": "Impresso sob o nome na fatura",
+    "it": "Stampata sotto il nome sulla fattura"
+  },
+  "e.g. Lavender candle 200 g": {
+    "de": "z. B. Lavendelkerze 200 g",
+    "es": "p. ej. Vela de lavanda 200 g",
+    "fr": "p. ex. Bougie à la lavande 200 g",
+    "pt": "p. ex. Vela de lavanda 200 g",
+    "it": "es. Candela alla lavanda 200 g"
+  },
+  "Picture (optional)": {
+    "de": "Bild (optional)",
+    "es": "Imagen (opcional)",
+    "fr": "Image (facultatif)",
+    "pt": "Imagem (opcional)",
+    "it": "Immagine (facoltativa)"
+  },
+  "No picture": {
+    "de": "Kein Bild",
+    "es": "Sin imagen",
+    "fr": "Pas d'image",
+    "pt": "Sem imagem",
+    "it": "Nessuna immagine"
+  },
+  "Change picture": {
+    "de": "Bild ändern",
+    "es": "Cambiar imagen",
+    "fr": "Changer l'image",
+    "pt": "Alterar imagem",
+    "it": "Cambia immagine"
+  },
+  "Add picture": {
+    "de": "Bild hinzufügen",
+    "es": "Añadir imagen",
+    "fr": "Ajouter une image",
+    "pt": "Adicionar imagem",
+    "it": "Aggiungi immagine"
+  },
+  "Only a small copy is saved. You can show pictures on an invoice with a switch in the invoice form.": {
+    "de": "Es wird nur eine kleine Kopie gespeichert. Bilder können Sie in der Rechnung per Schalter anzeigen.",
+    "es": "Solo se guarda una copia pequeña. Puedes mostrar las imágenes en una factura con un interruptor en el formulario.",
+    "fr": "Seule une petite copie est enregistrée. Vous pouvez afficher les images sur une facture avec une option du formulaire.",
+    "pt": "Só é guardada uma cópia pequena. Pode mostrar as imagens numa fatura com um interruptor no formulário.",
+    "it": "Viene salvata solo una piccola copia. Puoi mostrare le immagini in una fattura con un interruttore nel modulo."
+  },
+  "Give the product a name.": {
+    "de": "Geben Sie dem Produkt einen Namen.",
+    "es": "Pon un nombre al producto.",
+    "fr": "Donnez un nom au produit.",
+    "pt": "Dê um nome ao produto.",
+    "it": "Dai un nome al prodotto."
+  },
+  "Enter a valid price.": {
+    "de": "Geben Sie einen gültigen Preis ein.",
+    "es": "Introduce un precio válido.",
+    "fr": "Saisissez un prix valide.",
+    "pt": "Introduza um preço válido.",
+    "it": "Inserisci un prezzo valido."
+  },
+  "Could not save the product": {
+    "de": "Das Produkt konnte nicht gespeichert werden",
+    "es": "No se pudo guardar el producto",
+    "fr": "Impossible d'enregistrer le produit",
+    "pt": "Não foi possível guardar o produto",
+    "it": "Impossibile salvare il prodotto"
+  },
+  "That picture could not be used.": {
+    "de": "Dieses Bild konnte nicht verwendet werden.",
+    "es": "No se pudo usar esa imagen.",
+    "fr": "Cette image n'a pas pu être utilisée.",
+    "pt": "Não foi possível usar essa imagem.",
+    "it": "Impossibile usare questa immagine."
+  },
+  "Add from your products": {
+    "de": "Aus Ihren Produkten hinzufügen",
+    "es": "Añadir desde tus productos",
+    "fr": "Ajouter depuis vos produits",
+    "pt": "Adicionar dos seus produtos",
+    "it": "Aggiungi dai tuoi prodotti"
+  },
+  "Choose a product or service…": {
+    "de": "Produkt oder Leistung wählen …",
+    "es": "Elige un producto o servicio…",
+    "fr": "Choisir un produit ou service…",
+    "pt": "Escolher um produto ou serviço…",
+    "it": "Scegli un prodotto o servizio…"
+  },
+  "From your products": {
+    "de": "Aus Ihren Produkten",
+    "es": "De tus productos",
+    "fr": "Depuis vos produits",
+    "pt": "Dos seus produtos",
+    "it": "Dai tuoi prodotti"
+  },
+  "Save to my products": {
+    "de": "In meinen Produkten speichern",
+    "es": "Guardar en mis productos",
+    "fr": "Enregistrer dans mes produits",
+    "pt": "Guardar nos meus produtos",
+    "it": "Salva nei miei prodotti"
+  },
+  "Show product pictures on this invoice": {
+    "de": "Produktbilder auf dieser Rechnung anzeigen",
+    "es": "Mostrar imágenes de productos en esta factura",
+    "fr": "Afficher les images des produits sur cette facture",
+    "pt": "Mostrar imagens dos produtos nesta fatura",
+    "it": "Mostra le immagini dei prodotti su questa fattura"
   }
 }

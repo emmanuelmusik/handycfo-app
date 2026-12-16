@@ -113,6 +113,11 @@ export const api = {
     return downloadFile(`/invoices/${invoiceId}/receipt`, 'Receipt.pdf');
   },
 
+  // Products and services
+  addProduct: (fields) => post('/products', fields),
+  updateProduct: (id, fields) => put(`/products/${id}`, fields),
+  deleteProduct: (id) => del(`/products/${id}`),
+
   // Account
   deleteBusiness: (id) => del(`/businesses/${id}`),
   deleteAccount: (confirmEmail) => post('/account/delete', { confirmEmail }),

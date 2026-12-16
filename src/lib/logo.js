@@ -49,3 +49,17 @@ export async function makeLogoThumb(file) {
   }
   throw new Error('That logo is too detailed to shrink. Please try a simpler picture.');
 }
+
+// Product picture: a small square-ish JPEG on white (about 160px, a few KB). Only this copy is saved.
+export async function makeProductThumb(file) {
+  const ext = String(file.name || '').toLowerCase().split('.').pop();
+  const type = file.type || ({ jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp', gif: 'image/gif' })[ext] || '';
+  if (!type.startsWith('image/') || type === 'image/svg+xml') throw new Error('Please choose a PNG or JPEG picture.');
+  if (file.size > 15 * 1024 * 1024) throw new Error('That picture is larger than 15 MB.');
+  const img = await loadImage(await readAsDataURL(file));
+  for (const [side, q] of [[160, 0.82], [128, 0.75], [96, 0.7]]) {
+    const jpg = draw(img, side, true).toDataURL('image/jpeg', q);
+    if (jpg.length <= 55000) return jpg;
+  }
+  throw new Error('That picture is too detailed to shrink. Please try another one.');
+}
