@@ -76,6 +76,40 @@ function BusinessProfile({ business, onUpdateBusiness }) {
     try { await saveLogo(await makeLogoThumb(file)); } catch (err) { setLogoErr(err.message || t('That logo could not be used.')); }
   }
 
+  async function save() {
+    setError('');
+    if (!form.name.trim()) return setError(t('The business needs a name.'));
+    if (setup.bank === 'iban' && form.bank_iban.trim() && !ibanValid(form.bank_iban)) {
+      return setError(t('That IBAN does not look right. Please check it for typos.'));
+    }
+    const patch = {};
+    for (const k of PROFILE_KEYS) {
+      const v = String(form[k] ?? '').trim();
+      if (NUMERIC.includes(k)) {
+        const n = Number(v);
+        patch[k] = v === '' || Number.isNaN(n) ? null : n;
+      } else patch[k] = v === '' ? null : v;
+    }
+    if (patch.bank_iban) patch.bank_iban = cleanIban(patch.bank_iban);
+    if (patch.invoice_prefix) patch.invoice_prefix = patch.invoice_prefix.toUpperCase().replace(/[^A-Z0-9-]/g, '').slice(0, 10);
+    if (!patch.invoice_prefix) patch.invoice_prefix = 'INV';
+    if (!patch.invoice_start_number || patch.invoice_start_number < 1) patch.invoice_start_number = 1;
+    if (patch.payment_terms_days === null || patch.payment_terms_days < 0) patch.payment_terms_days = 14;
+    if (patch.default_tax_rate === null) patch.default_tax_rate = 0;
+    patch.name = form.name.trim();
+    setSaving(true);
+    try {
+      const updated = await onUpdateBusiness(business.id, patch);
+      setForm(formFrom(updated));
+      setSaved(true);
+      setTimeout(() => setSaved(false), 2500);
+    } catch (err) {
+      setError(err.message || t('Could not save your changes'));
+    } finally {
+      setSaving(false);
+    }
+  }
+
   const bankFields = () => {
     if (setup.bank === 'iban') return (
       <>
