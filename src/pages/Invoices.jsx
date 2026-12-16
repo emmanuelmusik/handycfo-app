@@ -537,15 +537,6 @@ function InvoiceModal({ business, contacts = [], invoice, existingItems, onClose
       {period && <div className="field"><label>{t('Service until')}</label><input type="date" value={f.serviceEnd} min={f.serviceDate} onChange={set('serviceEnd')} /></div>}
 
       <div className="sub-head">{t('Lines')}</div>
-      {products.length > 0 && (
-        <div className="field">
-          <label>{t('Add from your products')}</label>
-          <select value="" onChange={(e) => { addProduct(e.target.value); e.target.value = ''; }}>
-            <option value="">{t('Choose a product or service…')}</option>
-            {products.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
-          </select>
-        </div>
-      )}
       <div className="items-table">
         <div className={`items-row items-head ${taxEnabled ? 'with-tax' : ''}`}>
           <span>{t('Description')}</span><span>{t('Qty')}</span><span>{t('Unit price')}</span><span>{t('Disc. %')}</span>{taxEnabled && <span>{t('Tax %')}</span>}<span className="amt">{t('Amount')}</span><span />
@@ -581,9 +572,17 @@ function InvoiceModal({ business, contacts = [], invoice, existingItems, onClose
           </div>
         ))}
       </div>
-      <button className="btn btn-sm" style={{ marginTop: 8 }} onClick={() => setItems((arr) => [...arr, emptyItem(defaultRate)])} disabled={items.length >= 50}>
-        <Icon name="plus" size={13} strokeWidth={2} />{t('Add line')}
-      </button>
+      <div className="add-line-row">
+        <button className="btn btn-sm" onClick={() => setItems((arr) => [...arr, emptyItem(defaultRate)])} disabled={items.length >= 50}>
+          <Icon name="plus" size={13} strokeWidth={2} />{t('Add line')}
+        </button>
+        {products.length > 0 && (
+          <select className="add-product-select" aria-label={t('Add from your products')} value="" onChange={(e) => { addProduct(e.target.value); e.target.value = ''; }}>
+            <option value="">{t('Add from your products')}…</option>
+            {products.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+          </select>
+        )}
+      </div>
       {taxEnabled && (
         <label className="check-line">
           <input type="checkbox" checked={includeTax} onChange={(e) => setIncludeTax(e.target.checked)} />

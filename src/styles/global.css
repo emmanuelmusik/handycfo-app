@@ -1155,3 +1155,5 @@ html { touch-action: manipulation; -webkit-text-size-adjust: 100%; }
 .product-preview { width: 84px; height: 84px; }
 .line-extra { display: flex; align-items: center; gap: 10px; margin: 2px 0 10px; font-size: 12.5px; }
 .line-thumb { width: 28px; height: 28px; border-radius: 6px; object-fit: cover; }
+.add-line-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 8px; }
+.add-product-select { width: auto; max-width: 100%; min-width: 0; flex: 1 1 180px; height: 32px; font-size: 13px; padding-top: 0; padding-bottom: 0; }
