@@ -7,6 +7,7 @@ import SetNewPassword from './pages/SetNewPassword';
 import CreateFirstBusiness from './pages/CreateFirstBusiness';
 import Dashboard from './pages/Dashboard';
 import Invoices from './pages/Invoices';
+import Products from './pages/Products';
 import Expenses from './pages/Expenses';
 import Inbox from './pages/Inbox';
 import Reports from './pages/Reports';
@@ -179,6 +180,7 @@ function renderView(ctx) {
   switch (view) {
     case 'inbox': return <Inbox key={business.id} business={business} onChanged={ctx.refreshBadges} />;
     case 'invoices': return <Invoices key={business.id} business={business} onOpenSettings={() => ctx.navigate('settings')} />;
+    case 'products': return <Products key={business.id} business={business} />;
     case 'expenses': return <Expenses key={business.id} business={business} />;
     case 'reports': return <Reports key={business.id} business={business} />;
     case 'messages':

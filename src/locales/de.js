@@ -548,4 +548,5 @@ export default {
  "From your products": "Aus Ihren Produkten",
  "Save to my products": "In meinen Produkten speichern",
  "Show product pictures on this invoice": "Produktbilder auf dieser Rechnung anzeigen",
+ "Products": "Produkte",
 };

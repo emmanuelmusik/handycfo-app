@@ -8,8 +8,6 @@ import { usePlan } from '../lib/plan';
 import { hasMediaConsent, withdrawMediaConsent } from '../lib/consent';
 import { useT, UI_LANGUAGES } from '../lib/i18n';
 import { makeLogoThumb } from '../lib/logo';
-import ProductModal from '../components/ProductModal';
-import { useProducts } from '../hooks/useProducts';
 import { COUNTRIES, TAX_MODES, INVOICE_LANGUAGES, setupFor, ibanValid, cleanIban, formatIban } from '../lib/countries';
 
 const PROFILE_KEYS = [
@@ -285,58 +283,6 @@ function BusinessProfile({ business, onUpdateBusiness }) {
 
 const LANGUAGE_NAMES = { en: 'English', de: 'Deutsch', es: 'Español', fr: 'Français', pt: 'Português', it: 'Italiano' };
 
-function ProductsPanel({ business }) {
-  const { t } = useT();
-  const { products, refetch } = useProducts(business.id);
-  const [editing, setEditing] = useState(null); // {} for new, or a product
-  const [toDelete, setToDelete] = useState(null);
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState('');
-  const taxEnabled = business.tax_mode === 'vat' || business.tax_mode === 'sales_tax';
-  const setup = setupFor(business.country);
-  const defaultRate = Number(business.default_tax_rate) || 0;
-  const rates = [...new Set([...(setup.rates || []), defaultRate])];
-  const money = (v) => new Intl.NumberFormat('de-AT', { style: 'currency', currency: business.currency || 'EUR' }).format(Number(v) || 0);
-
-  async function remove() {
-    setBusy(true); setError('');
-    try { await api.deleteProduct(toDelete.id); await refetch(); setToDelete(null); } catch (err) { setError(err.message || t('Could not delete the product')); }
-    setBusy(false);
-  }
-
-  return (
-    <div className="panel settings-card">
-      <div className="settings-row" style={{ marginBottom: 6 }}>
-        <span className="section-title" style={{ margin: 0 }}>{t('Products and services')}</span>
-        <button className="btn btn-sm btn-primary" onClick={() => setEditing({})}><Icon name="plus" size={13} strokeWidth={2} />{t('Add')}</button>
-      </div>
-      <p className="sub-note">{t('Keep what you sell here and pick it when you write an invoice. An invoice line keeps its own copy, so changing a product never changes an invoice you already made.')}</p>
-      {products.length === 0 && <p className="cell-soft" style={{ fontSize: 13, margin: 0 }}>{t('No products yet.')}</p>}
-      {error && <p style={{ color: 'var(--red)', fontSize: 13 }}>{error}</p>}
-      <div className="product-list">
-        {products.map((p) => (
-          <div className="product-item" key={p.id}>
-            <div className="product-thumb">{p.image_thumb ? <img src={p.image_thumb} alt="" /> : null}</div>
-            <button type="button" className="product-main" onClick={() => setEditing(p)}>
-              <span className="product-name">{p.name}</span>
-              <span className="product-sub">{money(p.unit_price)}{taxEnabled && Number(p.tax_rate) > 0 ? ` · ${Number(p.tax_rate)}%` : ''}</span>
-            </button>
-            <button className="icon-btn" title={t('Delete')} onClick={() => setToDelete(p)}><Icon name="close" size={14} strokeWidth={2} /></button>
-          </div>
-        ))}
-      </div>
-      {editing && (
-        <ProductModal businessId={business.id} product={editing.id ? editing : null} taxEnabled={taxEnabled} rates={rates} defaultRate={defaultRate}
-          onClose={() => setEditing(null)} onSaved={async () => { await refetch(); setEditing(null); }} />
-      )}
-      {toDelete && (
-        <ConfirmModal title={t('Delete product')} message={t('Delete "{name}" from your products? Invoices you already made are not changed.', { name: toDelete.name })}
-          confirmLabel={t('Delete')} busy={busy} onCancel={() => setToDelete(null)} onConfirm={remove} />
-      )}
-    </div>
-  );
-}
-
 export default function Settings({ business, userEmail, dropboxResult, onUpdateBusiness, onDeleteBusiness, onAccountDeleted, onSignOut }) {
   const { t, lang, setLang } = useT();
 
@@ -409,7 +355,6 @@ export default function Settings({ business, userEmail, dropboxResult, onUpdateB
 
       <div className="settings-grid">
         <BusinessProfile business={business} onUpdateBusiness={onUpdateBusiness} />
-        <ProductsPanel business={business} />
 
         <div className="panel settings-card">
           <div className="section-title">{t('Receipt storage')}</div>

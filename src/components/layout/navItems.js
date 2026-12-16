@@ -4,6 +4,7 @@ export const NAV_ITEMS = [
   { view: 'dashboard', label: 'Dashboard', icon: 'grid' },
   { view: 'inbox', label: 'Financial Inbox', icon: 'inbox', badgeKey: 'inbox' },
   { view: 'invoices', label: 'Invoices', icon: 'invoice' },
+  { view: 'products', label: 'Products', icon: 'box' },
   { view: 'expenses', label: 'Expenses', icon: 'expense' },
   { view: 'reports', label: 'Reports', icon: 'chart' },
   { view: 'messages', label: 'Messages', icon: 'message', badgeKey: 'messages' },
