@@ -1,2 +1,2 @@
 // Written by scripts/ota-release.sh. The newest web bundle that installed apps should download.
-export default { version: '1.0.20261031233121', url: 'https://handycfo-app.vercel.app/ota/1.0.20261031233121.zip', checksum: '4bd01ae02a5458d3d0d2c41ba8be7f297895b8084fb27bf892744e0c69f3ca1f', minBuild: 6 };
+export default { version: '1.0.20261216012707', url: 'https://handycfo-app.vercel.app/ota/1.0.20261216012707.zip', checksum: '756a57f641ff25c11ed404bb5028e39206a700c51560d9cff2a8a3ab03c43285', minBuild: 6 };
