@@ -599,4 +599,13 @@ export default {
  "Interest": "Intérêts",
  "Refund": "Remboursement",
  "Grant": "Subvention",
+ "Choose the end date.": "Choisissez la date de fin.",
+ "Enter a number of entries between 1 and 1000.": "Saisissez un nombre d'entrées entre 1 et 1000.",
+ "Ends": "Se termine",
+ "Never": "Jamais",
+ "On a date": "À une date",
+ "After a number of entries": "Après un nombre d'entrées",
+ "Last date": "Dernière date",
+ "Number of entries (including the first)": "Nombre d'entrées (la première incluse)",
+ "From this entry on, a new one is added on each date automatically. You can pause or stop it under Repeating.": "À partir de cette entrée, une nouvelle est ajoutée automatiquement à chaque date. Vous pouvez suspendre ou arrêter sous « Récurrents ».",
 };

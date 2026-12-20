@@ -599,4 +599,13 @@ export default {
  "Interest": "Zinsen",
  "Refund": "Erstattung",
  "Grant": "Förderung",
+ "Choose the end date.": "Wählen Sie das Enddatum.",
+ "Enter a number of entries between 1 and 1000.": "Geben Sie eine Anzahl zwischen 1 und 1000 ein.",
+ "Ends": "Endet",
+ "Never": "Nie",
+ "On a date": "An einem Datum",
+ "After a number of entries": "Nach einer Anzahl von Einträgen",
+ "Last date": "Letztes Datum",
+ "Number of entries (including the first)": "Anzahl der Einträge (inklusive des ersten)",
+ "From this entry on, a new one is added on each date automatically. You can pause or stop it under Repeating.": "Ab diesem Eintrag wird an jedem Datum automatisch ein neuer angelegt. Unter „Wiederkehrend“ können Sie pausieren oder beenden.",
 };

@@ -1524,5 +1524,68 @@
     "fr": "Subvention",
     "pt": "Subsídio",
     "it": "Sovvenzione"
+  },
+  "Choose the end date.": {
+    "de": "Wählen Sie das Enddatum.",
+    "es": "Elige la fecha final.",
+    "fr": "Choisissez la date de fin.",
+    "pt": "Escolha a data final.",
+    "it": "Scegli la data di fine."
+  },
+  "Enter a number of entries between 1 and 1000.": {
+    "de": "Geben Sie eine Anzahl zwischen 1 und 1000 ein.",
+    "es": "Introduce un número de entradas entre 1 y 1000.",
+    "fr": "Saisissez un nombre d'entrées entre 1 et 1000.",
+    "pt": "Introduza um número de lançamentos entre 1 e 1000.",
+    "it": "Inserisci un numero di voci tra 1 e 1000."
+  },
+  "Ends": {
+    "de": "Endet",
+    "es": "Termina",
+    "fr": "Se termine",
+    "pt": "Termina",
+    "it": "Termina"
+  },
+  "Never": {
+    "de": "Nie",
+    "es": "Nunca",
+    "fr": "Jamais",
+    "pt": "Nunca",
+    "it": "Mai"
+  },
+  "On a date": {
+    "de": "An einem Datum",
+    "es": "En una fecha",
+    "fr": "À une date",
+    "pt": "Numa data",
+    "it": "A una data"
+  },
+  "After a number of entries": {
+    "de": "Nach einer Anzahl von Einträgen",
+    "es": "Tras un número de entradas",
+    "fr": "Après un nombre d'entrées",
+    "pt": "Após um número de lançamentos",
+    "it": "Dopo un numero di voci"
+  },
+  "Last date": {
+    "de": "Letztes Datum",
+    "es": "Última fecha",
+    "fr": "Dernière date",
+    "pt": "Última data",
+    "it": "Ultima data"
+  },
+  "Number of entries (including the first)": {
+    "de": "Anzahl der Einträge (inklusive des ersten)",
+    "es": "Número de entradas (incluida la primera)",
+    "fr": "Nombre d'entrées (la première incluse)",
+    "pt": "Número de lançamentos (incluindo o primeiro)",
+    "it": "Numero di voci (compresa la prima)"
+  },
+  "From this entry on, a new one is added on each date automatically. You can pause or stop it under Repeating.": {
+    "de": "Ab diesem Eintrag wird an jedem Datum automatisch ein neuer angelegt. Unter „Wiederkehrend“ können Sie pausieren oder beenden.",
+    "es": "A partir de esta entrada, se añade una nueva sola en cada fecha. Puedes pausarla o detenerla en «Recurrentes».",
+    "fr": "À partir de cette entrée, une nouvelle est ajoutée automatiquement à chaque date. Vous pouvez suspendre ou arrêter sous « Récurrents ».",
+    "pt": "A partir deste lançamento, é adicionado um novo automaticamente em cada data. Pode pausar ou parar em «Recorrentes».",
+    "it": "Da questa voce in poi, ne viene aggiunta una nuova automaticamente a ogni data. Puoi sospendere o fermare in «Ricorrenti»."
   }
 }

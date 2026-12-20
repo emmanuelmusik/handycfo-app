@@ -263,7 +263,7 @@ export default function Expenses({ business }) {
           onClose={() => setShowCreate(false)}
           onSave={async (v) => {
             if (v.repeat !== 'none') {
-              await api.addRecurring({ businessId: business.id, kind: 'expense', name: v.name, category: v.category, amount: v.amount, vatAmount: v.vat, frequency: v.repeat, startDate: v.date, endDate: v.endDate || null });
+              await api.addRecurring({ businessId: business.id, kind: 'expense', name: v.name, category: v.category, amount: v.amount, vatAmount: v.vat, frequency: v.repeat, startDate: v.date, endDate: v.endDate || null, occurrences: v.occurrences || undefined });
               await refetch(); await recurring.refetch();
               setShowCreate(false);
               return;
@@ -287,6 +287,11 @@ export default function Expenses({ business }) {
           onClose={() => setEditing(null)}
           onSave={async (v) => {
             await updateExpense(editing.id, { merchant: v.name, category: v.category, amount: v.amount, vat_amount: v.vat, expense_date: v.date });
+            if (v.repeat !== 'none') {
+              // This expense becomes the first of a repeating series.
+              await api.addRecurring({ businessId: business.id, kind: 'expense', sourceId: editing.id, name: v.name, category: v.category, amount: v.amount, vatAmount: v.vat, frequency: v.repeat, startDate: v.date, endDate: v.endDate || null, occurrences: v.occurrences || undefined });
+              await refetch(); await recurring.refetch();
+            }
             setEditing(null);
           }}
         />
@@ -300,7 +305,7 @@ export default function Expenses({ business }) {
           categories={[...new Set([...DEFAULT_CATEGORIES, ...categories])]}
           onClose={() => setEditingTemplate(null)}
           onSave={async (v) => {
-            await api.updateRecurring(editingTemplate.id, { name: v.name, category: v.category, amount: v.amount, vatAmount: v.vat, frequency: v.repeat, endDate: v.endDate || null });
+            await api.updateRecurring(editingTemplate.id, { name: v.name, category: v.category, amount: v.amount, vatAmount: v.vat, frequency: v.repeat, endDate: v.endDate || null, occurrences: v.occurrences || undefined });
             await refetch(); await recurring.refetch();
             setEditingTemplate(null);
           }}

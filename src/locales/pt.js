@@ -599,4 +599,13 @@ export default {
  "Interest": "Juros",
  "Refund": "Reembolso",
  "Grant": "Subsídio",
+ "Choose the end date.": "Escolha a data final.",
+ "Enter a number of entries between 1 and 1000.": "Introduza um número de lançamentos entre 1 e 1000.",
+ "Ends": "Termina",
+ "Never": "Nunca",
+ "On a date": "Numa data",
+ "After a number of entries": "Após um número de lançamentos",
+ "Last date": "Última data",
+ "Number of entries (including the first)": "Número de lançamentos (incluindo o primeiro)",
+ "From this entry on, a new one is added on each date automatically. You can pause or stop it under Repeating.": "A partir deste lançamento, é adicionado um novo automaticamente em cada data. Pode pausar ou parar em «Recorrentes».",
 };

@@ -25,12 +25,15 @@ export default function EntryModal({ kind, mode = 'entry', initial, categories, 
   const [vat, setVat] = useState(initial?.vat ? String(Number(initial.vat)) : '');
   const [category, setCategory] = useState(initial?.category || categories[0]);
   const [repeat, setRepeat] = useState(initial?.repeat || 'none');
+  const [endMode, setEndMode] = useState(initial?.endDate ? 'date' : 'never'); // never | date | count
   const [endDate, setEndDate] = useState(initial?.endDate || '');
+  const [count, setCount] = useState('12');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
 
   const template = mode === 'template';
-  const canRepeat = template || !editing;
+  // A one-time entry can be turned into a repeating one while editing; one that already belongs to a series cannot.
+  const canRepeat = template || !initial?.recurringId;
   const repeating = repeat !== 'none';
 
   async function submit() {
@@ -42,10 +45,13 @@ export default function EntryModal({ kind, mode = 'entry', initial, categories, 
     if (isExpense && (Number.isNaN(v) || v < 0)) return setError(t('Enter a valid VAT amount, or leave it empty.'));
     if (isExpense && v > a) return setError(t('VAT can not be more than the total amount.'));
     if (!template && !date) return setError(t('Choose a date.'));
-    if (repeating && endDate && !template && endDate < date) return setError(t('The end date is before the start date.'));
+    const n = parseInt(count, 10);
+    if (repeating && endMode === 'date' && !endDate) return setError(t('Choose the end date.'));
+    if (repeating && endMode === 'date' && !template && endDate < date) return setError(t('The end date is before the start date.'));
+    if (repeating && endMode === 'count' && !(n >= 1 && n <= 1000)) return setError(t('Enter a number of entries between 1 and 1000.'));
     setBusy(true);
     try {
-      await onSave({ name: name.trim(), category, amount: a, vat: isExpense ? v : 0, date, repeat, endDate: repeating || template ? endDate : '' });
+      await onSave({ name: name.trim(), category, amount: a, vat: isExpense ? v : 0, date, repeat, endDate: repeating && endMode === 'date' ? endDate : '', occurrences: repeating && endMode === 'count' ? n : 0 });
     } catch (err) {
       setError(err.message || t('Could not save'));
       setBusy(false);
@@ -103,17 +109,33 @@ export default function EntryModal({ kind, mode = 'entry', initial, categories, 
               {FREQUENCIES.map((f) => <option key={f.value} value={f.value}>{t(f.label)}</option>)}
             </select>
           </div>
-          {(repeating || template) && (
+          {repeating && (
             <div className="field" style={{ marginBottom: 0 }}>
-              <label>{t('Ends on (optional)')}</label>
-              <input type="date" value={endDate} onChange={(e) => setEndDate(e.target.value)} />
+              <label>{t('Ends')}</label>
+              <select value={endMode} onChange={(e) => setEndMode(e.target.value)}>
+                <option value="never">{t('Never')}</option>
+                <option value="date">{t('On a date')}</option>
+                <option value="count">{t('After a number of entries')}</option>
+              </select>
             </div>
           )}
         </div>
       )}
-      {repeating && !template && <p className="sub-note" style={{ marginTop: 8 }}>{t('The entry is added on each date automatically. You can pause or stop it under Repeating.')}</p>}
+      {canRepeat && repeating && endMode === 'date' && (
+        <div className="field" style={{ marginTop: 10, marginBottom: 0 }}>
+          <label>{t('Last date')}</label>
+          <input type="date" value={endDate} onChange={(e) => setEndDate(e.target.value)} />
+        </div>
+      )}
+      {canRepeat && repeating && endMode === 'count' && (
+        <div className="field" style={{ marginTop: 10, marginBottom: 0 }}>
+          <label>{t('Number of entries (including the first)')}</label>
+          <input type="text" inputMode="numeric" value={count} onChange={(e) => setCount(e.target.value.replace(/[^0-9]/g, ''))} />
+        </div>
+      )}
+      {repeating && !template && <p className="sub-note" style={{ marginTop: 8 }}>{editing ? t('From this entry on, a new one is added on each date automatically. You can pause or stop it under Repeating.') : t('The entry is added on each date automatically. You can pause or stop it under Repeating.')}</p>}
       {template && <p className="sub-note" style={{ marginTop: 8 }}>{t('Changes apply to the next entries. Entries already created stay as they are.')}</p>}
-      {editing && !template && initial?.recurringId && <p className="sub-note" style={{ marginTop: 8 }}>{t('This entry came from a repeating item. Changing it only changes this one entry.')}</p>}
+      {!template && initial?.recurringId && <p className="sub-note" style={{ marginTop: 8 }}>{t('This entry came from a repeating item. Changing it only changes this one entry.')}</p>}
       {error && <p style={{ color: 'var(--red)', fontSize: 13, marginBottom: 0 }}>{error}</p>}
     </Modal>
   );
