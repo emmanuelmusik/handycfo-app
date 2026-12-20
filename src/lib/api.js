@@ -118,6 +118,12 @@ export const api = {
   updateProduct: (id, fields) => put(`/products/${id}`, fields),
   deleteProduct: (id) => del(`/products/${id}`),
 
+  // Repeating income and expenses
+  addRecurring: (fields) => post('/recurring', fields),
+  updateRecurring: (id, fields) => put(`/recurring/${id}`, fields),
+  deleteRecurring: (id) => del(`/recurring/${id}`),
+  runRecurring: (businessId) => post('/recurring/run', { businessId }),
+
   // Account
   deleteBusiness: (id) => del(`/businesses/${id}`),
   deleteAccount: (confirmEmail) => post('/account/delete', { confirmEmail }),

@@ -1167,5 +1167,362 @@
     "fr": "Afficher les images des produits sur cette facture",
     "pt": "Mostrar imagens dos produtos nesta fatura",
     "it": "Mostra le immagini dei prodotti su questa fattura"
+  },
+  "Edit repeating item": {
+    "de": "Wiederkehrenden Eintrag bearbeiten",
+    "es": "Editar elemento recurrente",
+    "fr": "Modifier l'élément récurrent",
+    "pt": "Editar item recorrente",
+    "it": "Modifica elemento ricorrente"
+  },
+  "Edit income": {
+    "de": "Einnahme bearbeiten",
+    "es": "Editar ingreso",
+    "fr": "Modifier le revenu",
+    "pt": "Editar receita",
+    "it": "Modifica entrata"
+  },
+  "Record income": {
+    "de": "Einnahme erfassen",
+    "es": "Registrar ingreso",
+    "fr": "Enregistrer un revenu",
+    "pt": "Registar receita",
+    "it": "Registra entrata"
+  },
+  "Add a description.": {
+    "de": "Fügen Sie eine Beschreibung hinzu.",
+    "es": "Añade una descripción.",
+    "fr": "Ajoutez une description.",
+    "pt": "Adicione uma descrição.",
+    "it": "Aggiungi una descrizione."
+  },
+  "Choose a date.": {
+    "de": "Wählen Sie ein Datum.",
+    "es": "Elige una fecha.",
+    "fr": "Choisissez une date.",
+    "pt": "Escolha uma data.",
+    "it": "Scegli una data."
+  },
+  "The end date is before the start date.": {
+    "de": "Das Enddatum liegt vor dem Startdatum.",
+    "es": "La fecha final es anterior a la inicial.",
+    "fr": "La date de fin est avant la date de début.",
+    "pt": "A data final é anterior à data inicial.",
+    "it": "La data di fine è precedente a quella di inizio."
+  },
+  "Could not save": {
+    "de": "Speichern nicht möglich",
+    "es": "No se pudo guardar",
+    "fr": "Enregistrement impossible",
+    "pt": "Não foi possível guardar",
+    "it": "Impossibile salvare"
+  },
+  "e.g. Cash sale at the market": {
+    "de": "z. B. Barverkauf auf dem Markt",
+    "es": "p. ej. Venta en efectivo en el mercado",
+    "fr": "p. ex. Vente en espèces au marché",
+    "pt": "p. ex. Venda em dinheiro no mercado",
+    "it": "es. Vendita in contanti al mercato"
+  },
+  "First date": {
+    "de": "Erstes Datum",
+    "es": "Primera fecha",
+    "fr": "Première date",
+    "pt": "Primeira data",
+    "it": "Prima data"
+  },
+  "Amount (€)": {
+    "de": "Betrag (€)",
+    "es": "Importe (€)",
+    "fr": "Montant (€)",
+    "pt": "Valor (€)",
+    "it": "Importo (€)"
+  },
+  "Repeats": {
+    "de": "Wiederholung",
+    "es": "Se repite",
+    "fr": "Répétition",
+    "pt": "Repete",
+    "it": "Si ripete"
+  },
+  "Does not repeat": {
+    "de": "Keine Wiederholung",
+    "es": "No se repite",
+    "fr": "Ne se répète pas",
+    "pt": "Não repete",
+    "it": "Non si ripete"
+  },
+  "Every week": {
+    "de": "Jede Woche",
+    "es": "Cada semana",
+    "fr": "Chaque semaine",
+    "pt": "Todas as semanas",
+    "it": "Ogni settimana"
+  },
+  "Every month": {
+    "de": "Jeden Monat",
+    "es": "Cada mes",
+    "fr": "Chaque mois",
+    "pt": "Todos os meses",
+    "it": "Ogni mese"
+  },
+  "Every year": {
+    "de": "Jedes Jahr",
+    "es": "Cada año",
+    "fr": "Chaque année",
+    "pt": "Todos os anos",
+    "it": "Ogni anno"
+  },
+  "Ends on (optional)": {
+    "de": "Endet am (optional)",
+    "es": "Termina el (opcional)",
+    "fr": "Se termine le (facultatif)",
+    "pt": "Termina em (opcional)",
+    "it": "Termina il (facoltativo)"
+  },
+  "The entry is added on each date automatically. You can pause or stop it under Repeating.": {
+    "de": "Der Eintrag wird an jedem Datum automatisch angelegt. Unter „Wiederkehrend“ können Sie ihn pausieren oder beenden.",
+    "es": "La entrada se añade sola en cada fecha. Puedes pausarla o detenerla en «Recurrentes».",
+    "fr": "L'entrée est ajoutée automatiquement à chaque date. Vous pouvez la suspendre ou l'arrêter sous « Récurrents ».",
+    "pt": "O lançamento é adicionado automaticamente em cada data. Pode pausá-lo ou pará-lo em «Recorrentes».",
+    "it": "La voce viene aggiunta automaticamente a ogni data. Puoi sospenderla o fermarla in «Ricorrenti»."
+  },
+  "Changes apply to the next entries. Entries already created stay as they are.": {
+    "de": "Änderungen gelten für die nächsten Einträge. Bereits erstellte Einträge bleiben unverändert.",
+    "es": "Los cambios se aplican a las próximas entradas. Las ya creadas no cambian.",
+    "fr": "Les modifications s'appliquent aux prochaines entrées. Celles déjà créées ne changent pas.",
+    "pt": "As alterações aplicam-se aos próximos lançamentos. Os já criados não mudam.",
+    "it": "Le modifiche valgono per le prossime voci. Quelle già create non cambiano."
+  },
+  "This entry came from a repeating item. Changing it only changes this one entry.": {
+    "de": "Dieser Eintrag stammt von einem wiederkehrenden Eintrag. Eine Änderung betrifft nur diesen einen Eintrag.",
+    "es": "Esta entrada viene de un elemento recurrente. Cambiarla solo cambia esta entrada.",
+    "fr": "Cette entrée vient d'un élément récurrent. La modifier ne change que cette entrée.",
+    "pt": "Este lançamento veio de um item recorrente. Alterá-lo só muda este lançamento.",
+    "it": "Questa voce deriva da un elemento ricorrente. Modificarla cambia solo questa voce."
+  },
+  "Could not delete": {
+    "de": "Löschen nicht möglich",
+    "es": "No se pudo eliminar",
+    "fr": "Suppression impossible",
+    "pt": "Não foi possível eliminar",
+    "it": "Impossibile eliminare"
+  },
+  "Nothing repeats yet. When you add an entry, choose how often it repeats.": {
+    "de": "Noch nichts wiederholt sich. Wählen Sie beim Hinzufügen eines Eintrags, wie oft er sich wiederholt.",
+    "es": "Nada se repite todavía. Al añadir una entrada, elige con qué frecuencia se repite.",
+    "fr": "Rien ne se répète encore. En ajoutant une entrée, choisissez sa fréquence.",
+    "pt": "Nada se repete ainda. Ao adicionar um lançamento, escolha a frequência.",
+    "it": "Niente si ripete ancora. Aggiungendo una voce, scegli ogni quanto si ripete."
+  },
+  "Next": {
+    "de": "Nächster",
+    "es": "Próximo",
+    "fr": "Prochain",
+    "pt": "Próximo",
+    "it": "Prossimo"
+  },
+  "until {date}": {
+    "de": "bis {date}",
+    "es": "hasta {date}",
+    "fr": "jusqu'au {date}",
+    "pt": "até {date}",
+    "it": "fino al {date}"
+  },
+  "Paused": {
+    "de": "Pausiert",
+    "es": "En pausa",
+    "fr": "En pause",
+    "pt": "Em pausa",
+    "it": "In pausa"
+  },
+  "Pause": {
+    "de": "Pausieren",
+    "es": "Pausar",
+    "fr": "Suspendre",
+    "pt": "Pausar",
+    "it": "Sospendi"
+  },
+  "Resume": {
+    "de": "Fortsetzen",
+    "es": "Reanudar",
+    "fr": "Reprendre",
+    "pt": "Retomar",
+    "it": "Riprendi"
+  },
+  "Stop and delete": {
+    "de": "Beenden und löschen",
+    "es": "Detener y eliminar",
+    "fr": "Arrêter et supprimer",
+    "pt": "Parar e eliminar",
+    "it": "Ferma ed elimina"
+  },
+  "Stop this repeating item?": {
+    "de": "Diesen wiederkehrenden Eintrag beenden?",
+    "es": "¿Detener este elemento recurrente?",
+    "fr": "Arrêter cet élément récurrent ?",
+    "pt": "Parar este item recorrente?",
+    "it": "Fermare questo elemento ricorrente?"
+  },
+  "\"{name}\" will stop repeating. Entries it already created stay in your list.": {
+    "de": "„{name}“ wird nicht mehr wiederholt. Bereits erstellte Einträge bleiben in Ihrer Liste.",
+    "es": "«{name}» dejará de repetirse. Las entradas ya creadas permanecen en tu lista.",
+    "fr": "« {name} » ne se répétera plus. Les entrées déjà créées restent dans votre liste.",
+    "pt": "«{name}» deixará de se repetir. Os lançamentos já criados permanecem na lista.",
+    "it": "«{name}» smetterà di ripetersi. Le voci già create restano nell'elenco."
+  },
+  "All expenses": {
+    "de": "Alle Ausgaben",
+    "es": "Todos los gastos",
+    "fr": "Toutes les dépenses",
+    "pt": "Todas as despesas",
+    "it": "Tutte le spese"
+  },
+  "Repeating": {
+    "de": "Wiederkehrend",
+    "es": "Recurrentes",
+    "fr": "Récurrents",
+    "pt": "Recorrentes",
+    "it": "Ricorrenti"
+  },
+  "Sort": {
+    "de": "Sortieren",
+    "es": "Ordenar",
+    "fr": "Trier",
+    "pt": "Ordenar",
+    "it": "Ordina"
+  },
+  "Newest first": {
+    "de": "Neueste zuerst",
+    "es": "Más recientes primero",
+    "fr": "Plus récents d'abord",
+    "pt": "Mais recentes primeiro",
+    "it": "Più recenti prima"
+  },
+  "Oldest first": {
+    "de": "Älteste zuerst",
+    "es": "Más antiguos primero",
+    "fr": "Plus anciens d'abord",
+    "pt": "Mais antigos primeiro",
+    "it": "Più vecchi prima"
+  },
+  "Highest amount": {
+    "de": "Höchster Betrag",
+    "es": "Importe más alto",
+    "fr": "Montant le plus élevé",
+    "pt": "Maior valor",
+    "it": "Importo più alto"
+  },
+  "Lowest amount": {
+    "de": "Niedrigster Betrag",
+    "es": "Importe más bajo",
+    "fr": "Montant le plus bas",
+    "pt": "Menor valor",
+    "it": "Importo più basso"
+  },
+  "Income": {
+    "de": "Einnahmen",
+    "es": "Ingresos",
+    "fr": "Revenus",
+    "pt": "Receitas",
+    "it": "Entrate"
+  },
+  "Money coming in. Paid invoices show up here by themselves. Add anything else you earned, like a cash sale or interest, and set it to repeat if it comes regularly.": {
+    "de": "Geld, das hereinkommt. Bezahlte Rechnungen erscheinen hier von selbst. Fügen Sie alles andere hinzu, etwa einen Barverkauf oder Zinsen, und lassen Sie es sich wiederholen, wenn es regelmäßig kommt.",
+    "es": "Dinero que entra. Las facturas pagadas aparecen aquí solas. Añade cualquier otro ingreso, como una venta en efectivo o intereses, y haz que se repita si llega con regularidad.",
+    "fr": "L'argent qui entre. Les factures payées apparaissent ici toutes seules. Ajoutez tout autre revenu, comme une vente en espèces ou des intérêts, et répétez-le s'il revient régulièrement.",
+    "pt": "Dinheiro que entra. As faturas pagas aparecem aqui sozinhas. Adicione qualquer outra receita, como uma venda em dinheiro ou juros, e faça-a repetir se vier com regularidade.",
+    "it": "Soldi in entrata. Le fatture pagate compaiono qui da sole. Aggiungi qualsiasi altra entrata, come una vendita in contanti o interessi, e falla ripetere se arriva con regolarità."
+  },
+  "All income": {
+    "de": "Alle Einnahmen",
+    "es": "Todos los ingresos",
+    "fr": "Tous les revenus",
+    "pt": "Todas as receitas",
+    "it": "Tutte le entrate"
+  },
+  "No income yet. Mark an invoice as paid, or record income here.": {
+    "de": "Noch keine Einnahmen. Markieren Sie eine Rechnung als bezahlt oder erfassen Sie hier eine Einnahme.",
+    "es": "Aún no hay ingresos. Marca una factura como pagada o registra un ingreso aquí.",
+    "fr": "Pas encore de revenus. Marquez une facture comme payée ou enregistrez un revenu ici.",
+    "pt": "Ainda sem receitas. Marque uma fatura como paga ou registe uma receita aqui.",
+    "it": "Nessuna entrata ancora. Segna una fattura come pagata o registra un'entrata qui."
+  },
+  "No income in this category.": {
+    "de": "Keine Einnahmen in dieser Kategorie.",
+    "es": "No hay ingresos en esta categoría.",
+    "fr": "Aucun revenu dans cette catégorie.",
+    "pt": "Sem receitas nesta categoria.",
+    "it": "Nessuna entrata in questa categoria."
+  },
+  "Invoice": {
+    "de": "Rechnung",
+    "es": "Factura",
+    "fr": "Facture",
+    "pt": "Fatura",
+    "it": "Fattura"
+  },
+  "See Invoices": {
+    "de": "Siehe Rechnungen",
+    "es": "Ver Facturas",
+    "fr": "Voir Factures",
+    "pt": "Ver Faturas",
+    "it": "Vedi Fatture"
+  },
+  "Delete income": {
+    "de": "Einnahme löschen",
+    "es": "Eliminar ingreso",
+    "fr": "Supprimer le revenu",
+    "pt": "Eliminar receita",
+    "it": "Elimina entrata"
+  },
+  "Delete income?": {
+    "de": "Einnahme löschen?",
+    "es": "¿Eliminar ingreso?",
+    "fr": "Supprimer le revenu ?",
+    "pt": "Eliminar receita?",
+    "it": "Eliminare l'entrata?"
+  },
+  "Delete the {amount} income \"{name}\"? This can't be undone.": {
+    "de": "Die Einnahme „{name}“ über {amount} löschen? Das kann nicht rückgängig gemacht werden.",
+    "es": "¿Eliminar el ingreso «{name}» de {amount}? No se puede deshacer.",
+    "fr": "Supprimer le revenu « {name} » de {amount} ? Cette action est irréversible.",
+    "pt": "Eliminar a receita «{name}» de {amount}? Não pode ser desfeito.",
+    "it": "Eliminare l'entrata «{name}» da {amount}? Non si può annullare."
+  },
+  "Sales": {
+    "de": "Verkäufe",
+    "es": "Ventas",
+    "fr": "Ventes",
+    "pt": "Vendas",
+    "it": "Vendite"
+  },
+  "Services": {
+    "de": "Dienstleistungen",
+    "es": "Servicios",
+    "fr": "Services",
+    "pt": "Serviços",
+    "it": "Servizi"
+  },
+  "Interest": {
+    "de": "Zinsen",
+    "es": "Intereses",
+    "fr": "Intérêts",
+    "pt": "Juros",
+    "it": "Interessi"
+  },
+  "Refund": {
+    "de": "Erstattung",
+    "es": "Reembolso",
+    "fr": "Remboursement",
+    "pt": "Reembolso",
+    "it": "Rimborso"
+  },
+  "Grant": {
+    "de": "Förderung",
+    "es": "Subvención",
+    "fr": "Subvention",
+    "pt": "Subsídio",
+    "it": "Sovvenzione"
   }
 }

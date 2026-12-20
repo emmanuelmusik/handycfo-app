@@ -39,10 +39,17 @@ export function useExpenses(businessId) {
     return data;
   }
 
+  async function updateExpense(id, fields) {
+    const { data, error } = await supabase.from('expenses').update(fields).eq('id', id).select().single();
+    if (error) throw error;
+    setExpenses((prev) => prev.map((e) => (e.id === id ? data : e)).sort((a, b) => (a.expense_date < b.expense_date ? 1 : -1)));
+    return data;
+  }
+
   async function deleteExpense(id) {
     await api.deleteExpense(id); // server also removes our stored copy of the receipt
     setExpenses((prev) => prev.filter((e) => e.id !== id));
   }
 
-  return { expenses, loading, refetch, createExpense, deleteExpense };
+  return { expenses, loading, refetch, createExpense, updateExpense, deleteExpense };
 }

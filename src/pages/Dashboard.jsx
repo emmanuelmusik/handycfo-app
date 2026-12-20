@@ -4,6 +4,8 @@ import PeriodPicker from '../components/PeriodPicker';
 import { defaultPeriod, resolvePeriod, inPeriod, isPeriodValid } from '../lib/period';
 import { useInvoices } from '../hooks/useInvoices';
 import { useExpenses } from '../hooks/useExpenses';
+import { useIncome } from '../hooks/useIncome';
+import { useRecurring } from '../hooks/useRecurring';
 import { useT } from '../lib/i18n';
 
 Chart.register(...registerables);
@@ -67,7 +69,11 @@ function fmtEUR(n, currency = 'EUR') {
 export default function Dashboard({ business, userEmail }) {
   const { t } = useT();
   const { invoices, loading: invoicesLoading } = useInvoices(business.id);
-  const { expenses, loading: expensesLoading } = useExpenses(business.id);
+  const { expenses, loading: expensesLoading, refetch: refetchExpenses } = useExpenses(business.id);
+  const { income: otherIncome, refetch: refetchIncome } = useIncome(business.id);
+  const recurringSync = useRecurring(business.id, 'income').sync;
+  // Create repeating income and expenses that became due, then reload both lists.
+  useEffect(() => { recurringSync(async () => { await Promise.all([refetchExpenses(), refetchIncome()]); }); }, [business.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const [period, setPeriod] = useState(defaultPeriod);
   const periodValid = isPeriodValid(period);
@@ -76,7 +82,8 @@ export default function Dashboard({ business, userEmail }) {
   const stats = useMemo(() => {
     const revenue = invoices
       .filter((inv) => inv.status === 'Paid' && inPeriod(inv.paid_at || inv.issue_date, range))
-      .reduce((sum, inv) => sum + Number(inv.amount), 0);
+      .reduce((sum, inv) => sum + Number(inv.amount), 0)
+      + otherIncome.filter((r) => inPeriod(r.income_date, range)).reduce((sum, r) => sum + Number(r.amount), 0);
 
     const expensesInPeriod = expenses
       .filter((e) => inPeriod(e.expense_date, range))
@@ -90,7 +97,8 @@ export default function Dashboard({ business, userEmail }) {
     const overdueAmount = overdueInvoices.reduce((sum, inv) => sum + Number(inv.amount), 0);
 
     const prev = previousRange(range, period.key === '1');
-    const sumPaid = (r) => invoices.filter((inv) => inv.status === 'Paid' && inPeriod(inv.paid_at || inv.issue_date, r)).reduce((a, inv) => a + Number(inv.amount), 0);
+    const sumPaid = (r) => invoices.filter((inv) => inv.status === 'Paid' && inPeriod(inv.paid_at || inv.issue_date, r)).reduce((a, inv) => a + Number(inv.amount), 0)
+      + otherIncome.filter((x) => inPeriod(x.income_date, r)).reduce((a, x) => a + Number(x.amount), 0);
     const sumExp = (r) => expenses.filter((e) => inPeriod(e.expense_date, r)).reduce((a, e) => a + Number(e.amount), 0);
     const prevRevenue = sumPaid(prev);
     const prevExpenses = sumExp(prev);
@@ -127,7 +135,7 @@ export default function Dashboard({ business, userEmail }) {
       margin: revenue > 0 ? (profit / revenue) * 100 : null,
       mix, mixTotal, categories: top,
     };
-  }, [invoices, expenses, range, period.key]);
+  }, [invoices, expenses, otherIncome, range, period.key]);
 
   const months = useMemo(() => {
     const keys = monthKeys(range);
@@ -137,6 +145,10 @@ export default function Dashboard({ business, userEmail }) {
       const k = String(inv.paid_at || inv.issue_date || '').slice(0, 7);
       if (k in idx) rows[idx[k]].income += Number(inv.amount) || 0;
     });
+    otherIncome.forEach((r) => {
+      const k = String(r.income_date || '').slice(0, 7);
+      if (k in idx) rows[idx[k]].income += Number(r.amount) || 0;
+    });
     expenses.forEach((e) => {
       const k = String(e.expense_date || '').slice(0, 7);
       if (k in idx) rows[idx[k]].expenses += Number(e.amount) || 0;
@@ -145,7 +157,7 @@ export default function Dashboard({ business, userEmail }) {
       ...r,
       label: new Date(`${r.key}-01T00:00:00Z`).toLocaleDateString(undefined, { month: 'short', timeZone: 'UTC' }),
     }));
-  }, [invoices, expenses, range]);
+  }, [invoices, expenses, otherIncome, range]);
 
   const trendRef = useRef(null);
   const trendChart = useRef(null);

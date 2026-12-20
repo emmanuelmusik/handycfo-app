@@ -1,6 +1,9 @@
 import { useMediaConsent } from '../components/MediaConsent';
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useExpenses } from '../hooks/useExpenses';
+import { useRecurring } from '../hooks/useRecurring';
+import EntryModal, { FREQUENCIES } from '../components/EntryModal';
+import RecurringList from '../components/RecurringList';
 import Modal from '../components/Modal';
 import ConfirmModal from '../components/ConfirmModal';
 import Icon from '../components/layout/Icon';
@@ -27,13 +30,18 @@ function todayISO() {
 
 export default function Expenses({ business }) {
   const { t } = useT();
-  const { expenses, loading, refetch, createExpense, deleteExpense } = useExpenses(business.id);
+  const { expenses, loading, refetch, createExpense, updateExpense, deleteExpense } = useExpenses(business.id);
+  const recurring = useRecurring(business.id, 'expense');
   const fileInput = useRef(null);
   const { guard, consentModal } = useMediaConsent();
   const [scanning, setScanning] = useState(false);
   const [queue, setQueue] = useState([]); // scanned receipts waiting for a check, one at a time
   const [queueTotal, setQueueTotal] = useState(0);
   const [filter, setFilter] = useState('all');
+  const [view, setView] = useState('all'); // 'all' | 'repeating'
+  const [sort, setSort] = useState('newest');
+  const [editing, setEditing] = useState(null); // an expense
+  const [editingTemplate, setEditingTemplate] = useState(null);
   const [showCreate, setShowCreate] = useState(false);
   const [toDelete, setToDelete] = useState(null);
   const [deleting, setDeleting] = useState(false);
@@ -42,10 +50,21 @@ export default function Expenses({ business }) {
   // Filter pills come from the categories actually present, so a new
   // business doesn't show empty pills for things it never spent on.
   const categories = useMemo(() => [...new Set(expenses.map((e) => e.category))], [expenses]);
-  const rows = useMemo(
-    () => expenses.filter((e) => filter === 'all' || e.category === filter),
-    [expenses, filter]
-  );
+  const rows = useMemo(() => {
+    const list = expenses.filter((e) => filter === 'all' || e.category === filter);
+    const by = {
+      newest: (a, b) => (a.expense_date < b.expense_date ? 1 : -1),
+      oldest: (a, b) => (a.expense_date > b.expense_date ? 1 : -1),
+      highest: (a, b) => Number(b.amount) - Number(a.amount),
+      lowest: (a, b) => Number(a.amount) - Number(b.amount),
+    }[sort];
+    return [...list].sort(by);
+  }, [expenses, filter, sort]);
+  const freqOf = useMemo(() => Object.fromEntries(recurring.items.map((r) => [r.id, r.frequency])), [recurring.items]);
+  const freqLabel = (f) => t(FREQUENCIES.find((x) => x.value === f)?.label || f);
+
+  // Create whatever repeating expenses became due, then show them.
+  useEffect(() => { recurring.sync(refetch); }, [business.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   async function handleScanFiles(fileList) {
     const files = Array.from(fileList || []).slice(0, 10);
@@ -125,7 +144,19 @@ export default function Expenses({ business }) {
 
       <div className="panel">
         <div className="table-toolbar">
-          <div className="filter-pills">
+          <div className="filter-pills" style={{ marginBottom: 6 }}>
+            <button className={`pill ${view === 'all' ? 'active' : ''}`} onClick={() => setView('all')}>{t('All expenses')}</button>
+            <button className={`pill ${view === 'repeating' ? 'active' : ''}`} onClick={() => setView('repeating')}>{t('Repeating')}{recurring.items.length ? ` (${recurring.items.length})` : ''}</button>
+            {view === 'all' && (
+              <select className="sort-select" aria-label={t('Sort')} value={sort} onChange={(e) => setSort(e.target.value)}>
+                <option value="newest">{t('Newest first')}</option>
+                <option value="oldest">{t('Oldest first')}</option>
+                <option value="highest">{t('Highest amount')}</option>
+                <option value="lowest">{t('Lowest amount')}</option>
+              </select>
+            )}
+          </div>
+          {view === 'all' && <div className="filter-pills">
             <button className={`pill ${filter === 'all' ? 'active' : ''}`} onClick={() => setFilter('all')}>
               {t('All categories')}
             </button>
@@ -134,10 +165,14 @@ export default function Expenses({ business }) {
                 {t(c)}
               </button>
             ))}
-          </div>
+          </div>}
         </div>
 
-        <div className="table-wrap">
+        {view === 'repeating' && (
+          <RecurringList items={recurring.items} currency={business.currency} onEdit={setEditingTemplate} onChanged={async () => { await recurring.refetch(); }} />
+        )}
+
+        {view === 'all' && <div className="table-wrap">
           <table>
             <thead>
               <tr>
@@ -167,6 +202,9 @@ export default function Expenses({ business }) {
                   <td className="cell-soft">{fmtDate(e.expense_date)}</td>
                   <td className="cell-primary">
                     {e.merchant}
+                    {e.recurring_id && freqOf[e.recurring_id] && (
+                      <div className="cell-soft" style={{ fontSize: 11.5, fontWeight: 400 }}>↻ {freqLabel(freqOf[e.recurring_id])}</div>
+                    )}
                     {Number(e.vat_amount) > 0 && (
                       <div className="cell-soft" style={{ fontSize: 11.5, fontWeight: 400 }}>
                         {t('incl. {amount} VAT', { amount: fmtMoney(e.vat_amount, e.currency) })}
@@ -192,6 +230,9 @@ export default function Expenses({ business }) {
                           <Icon name="eye" size={14} strokeWidth={2} />
                         </button>
                       )}
+                      <button className="icon-btn" title={t('Edit expense')} onClick={() => setEditing(e)}>
+                        <Icon name="edit" size={14} strokeWidth={2} />
+                      </button>
                       <button className="icon-btn" title={t('Delete expense')} onClick={() => setToDelete(e)}>
                         <Icon name="trash" size={14} strokeWidth={2} />
                       </button>
@@ -201,7 +242,7 @@ export default function Expenses({ business }) {
               ))}
             </tbody>
           </table>
-        </div>
+        </div>}
       </div>
 
       {queue.length > 0 && (
@@ -216,16 +257,52 @@ export default function Expenses({ business }) {
       )}
 
       {showCreate && (
-        <CreateExpenseModal
+        <EntryModal
+          kind="expense"
           categories={[...new Set([...DEFAULT_CATEGORIES, ...categories])]}
           onClose={() => setShowCreate(false)}
-          onCreate={async (fields) => {
+          onSave={async (v) => {
+            if (v.repeat !== 'none') {
+              await api.addRecurring({ businessId: business.id, kind: 'expense', name: v.name, category: v.category, amount: v.amount, vatAmount: v.vat, frequency: v.repeat, startDate: v.date, endDate: v.endDate || null });
+              await refetch(); await recurring.refetch();
+              setShowCreate(false);
+              return;
+            }
+            const fields = { merchant: v.name, category: v.category, amount: v.amount, vat_amount: v.vat, expense_date: v.date };
             const same = findDuplicateExpense(expenses, fields);
             if (same && !window.confirm(t('You already have an expense from {merchant} for {amount} on {date}. Add this one anyway?', { merchant: same.merchant, amount: fmtMoney(same.amount, same.currency), date: fmtDate(same.expense_date) }))) {
               return;
             }
             await createExpense(fields);
             setShowCreate(false);
+          }}
+        />
+      )}
+
+      {editing && (
+        <EntryModal
+          kind="expense"
+          initial={{ name: editing.merchant, category: editing.category, amount: editing.amount, vat: editing.vat_amount, date: String(editing.expense_date).slice(0, 10), recurringId: editing.recurring_id }}
+          categories={[...new Set([...DEFAULT_CATEGORIES, ...categories])]}
+          onClose={() => setEditing(null)}
+          onSave={async (v) => {
+            await updateExpense(editing.id, { merchant: v.name, category: v.category, amount: v.amount, vat_amount: v.vat, expense_date: v.date });
+            setEditing(null);
+          }}
+        />
+      )}
+
+      {editingTemplate && (
+        <EntryModal
+          kind="expense"
+          mode="template"
+          initial={{ name: editingTemplate.name, category: editingTemplate.category, amount: editingTemplate.amount, vat: editingTemplate.vat_amount, repeat: editingTemplate.frequency, endDate: editingTemplate.end_date ? String(editingTemplate.end_date).slice(0, 10) : '' }}
+          categories={[...new Set([...DEFAULT_CATEGORIES, ...categories])]}
+          onClose={() => setEditingTemplate(null)}
+          onSave={async (v) => {
+            await api.updateRecurring(editingTemplate.id, { name: v.name, category: v.category, amount: v.amount, vatAmount: v.vat, frequency: v.repeat, endDate: v.endDate || null });
+            await refetch(); await recurring.refetch();
+            setEditingTemplate(null);
           }}
         />
       )}
@@ -240,83 +317,5 @@ export default function Expenses({ business }) {
         />
       )}
     </div>
-  );
-}
-
-function CreateExpenseModal({ categories, onClose, onCreate }) {
-  const { t } = useT();
-  const [merchant, setMerchant] = useState('');
-  const [date, setDate] = useState(todayISO());
-  const [amount, setAmount] = useState('');
-  const [vat, setVat] = useState('');
-  const [category, setCategory] = useState(categories[0]);
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState('');
-
-  async function handleSubmit() {
-    setError('');
-    const parsedAmount = parseFloat(String(amount).replace(',', '.'));
-    const parsedVat = vat.trim() === '' ? 0 : parseFloat(String(vat).replace(',', '.'));
-    if (!merchant.trim()) return setError(t('Add a merchant name.'));
-    if (Number.isNaN(parsedAmount) || parsedAmount < 0) return setError(t('Enter a valid amount.'));
-    if (Number.isNaN(parsedVat) || parsedVat < 0) return setError(t('Enter a valid VAT amount, or leave it empty.'));
-    if (parsedVat > parsedAmount) return setError(t('VAT can not be more than the total amount.'));
-
-    setBusy(true);
-    try {
-      await onCreate({
-        merchant: merchant.trim(),
-        category,
-        amount: parsedAmount,
-        vat_amount: parsedVat,
-        expense_date: date,
-      });
-    } catch (err) {
-      setError(err.message || t('Could not save the expense'));
-      setBusy(false);
-    }
-  }
-
-  return (
-    <Modal
-      title={t('Add expense')}
-      onClose={onClose}
-      footer={
-        <>
-          <button className="btn" onClick={onClose} disabled={busy}>{t('Cancel')}</button>
-          <button className="btn btn-primary" onClick={handleSubmit} disabled={busy}>
-            {busy ? t('Saving…') : t('Save expense')}
-          </button>
-        </>
-      }
-    >
-      <div className="field">
-        <label>{t('Merchant')}</label>
-        <input type="text" autoFocus placeholder={t('e.g. Figma Inc.')} value={merchant} onChange={(e) => setMerchant(e.target.value)} />
-      </div>
-      <div className="field-row">
-        <div className="field">
-          <label>{t('Date')}</label>
-          <input type="date" value={date} onChange={(e) => setDate(e.target.value)} />
-        </div>
-        <div className="field">
-          <label>{t('Category')}</label>
-          <select value={category} onChange={(e) => setCategory(e.target.value)}>
-            {categories.map((c) => <option key={c} value={c}>{t(c)}</option>)}
-          </select>
-        </div>
-      </div>
-      <div className="field-row">
-        <div className="field" style={{ marginBottom: 0 }}>
-          <label>{t('Amount (€, total paid)')}</label>
-          <input type="text" inputMode="decimal" placeholder="45.00" value={amount} onChange={(e) => setAmount(e.target.value)} />
-        </div>
-        <div className="field" style={{ marginBottom: 0 }}>
-          <label>{t('VAT included (€)')}</label>
-          <input type="text" inputMode="decimal" placeholder="7.50" value={vat} onChange={(e) => setVat(e.target.value)} />
-        </div>
-      </div>
-      {error && <p style={{ color: 'var(--red)', fontSize: 13, marginBottom: 0 }}>{error}</p>}
-    </Modal>
   );
 }
