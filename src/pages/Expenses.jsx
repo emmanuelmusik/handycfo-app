@@ -212,7 +212,12 @@ export default function Expenses({ business }) {
                     )}
                   </td>
                   <td><span className="badge gray"><span className="dot" />{t(e.category)}</span></td>
-                  <td className="amt cell-primary">{fmtMoney(e.amount, e.currency)}</td>
+                  <td className="amt cell-primary">
+                    {fmtMoney(e.amount, e.currency)}
+                    {e.currency && e.currency !== (business.currency || 'EUR') && e.amount_base != null && (
+                      <div className="cell-soft" style={{ fontSize: 11.5, fontWeight: 400 }}>≈ {fmtMoney(e.amount_base, business.currency)}</div>
+                    )}
+                  </td>
                   <td>
                     {e.bank_matched ? (
                       <span className="match-chip">
@@ -259,7 +264,7 @@ export default function Expenses({ business }) {
       {showCreate && (
         <EntryModal
           kind="expense"
-          defaultCurrency={business.currency || 'EUR'}
+          baseCurrency={business.currency || 'EUR'}
           categories={[...new Set([...DEFAULT_CATEGORIES, ...categories])]}
           onClose={() => setShowCreate(false)}
           onSave={async (v) => {
@@ -269,7 +274,7 @@ export default function Expenses({ business }) {
               setShowCreate(false);
               return;
             }
-            const fields = { merchant: v.name, category: v.category, amount: v.amount, currency: v.currency, vat_amount: v.vat, expense_date: v.date };
+            const fields = { merchant: v.name, category: v.category, amount: v.amount, currency: v.currency, exchange_rate: v.exchangeRate, amount_base: v.amountBase, vat_amount: v.vat, expense_date: v.date };
             const same = findDuplicateExpense(expenses, fields);
             if (same && !window.confirm(t('You already have an expense from {merchant} for {amount} on {date}. Add this one anyway?', { merchant: same.merchant, amount: fmtMoney(same.amount, same.currency), date: fmtDate(same.expense_date) }))) {
               return;
@@ -283,12 +288,12 @@ export default function Expenses({ business }) {
       {editing && (
         <EntryModal
           kind="expense"
-          defaultCurrency={business.currency || 'EUR'}
-          initial={{ name: editing.merchant, category: editing.category, currency: editing.currency, amount: editing.amount, vat: editing.vat_amount, date: String(editing.expense_date).slice(0, 10), recurringId: editing.recurring_id }}
+          baseCurrency={business.currency || 'EUR'}
+          initial={{ name: editing.merchant, category: editing.category, currency: editing.currency, exchangeRate: editing.exchange_rate, amount: editing.amount, vat: editing.vat_amount, date: String(editing.expense_date).slice(0, 10), recurringId: editing.recurring_id }}
           categories={[...new Set([...DEFAULT_CATEGORIES, ...categories])]}
           onClose={() => setEditing(null)}
           onSave={async (v) => {
-            await updateExpense(editing.id, { merchant: v.name, category: v.category, amount: v.amount, currency: v.currency, vat_amount: v.vat, expense_date: v.date });
+            await updateExpense(editing.id, { merchant: v.name, category: v.category, amount: v.amount, currency: v.currency, exchange_rate: v.exchangeRate, amount_base: v.amountBase, vat_amount: v.vat, expense_date: v.date });
             if (v.repeat !== 'none') {
               // This expense becomes the first of a repeating series.
               await api.addRecurring({ businessId: business.id, kind: 'expense', sourceId: editing.id, name: v.name, category: v.category, amount: v.amount, currency: v.currency, vatAmount: v.vat, frequency: v.repeat, startDate: v.date, endDate: v.endDate || null, occurrences: v.occurrences || undefined });
@@ -302,7 +307,7 @@ export default function Expenses({ business }) {
       {editingTemplate && (
         <EntryModal
           kind="expense"
-          defaultCurrency={business.currency || 'EUR'}
+          baseCurrency={business.currency || 'EUR'}
           mode="template"
           initial={{ name: editingTemplate.name, category: editingTemplate.category, currency: editingTemplate.currency || business.currency, amount: editingTemplate.amount, vat: editingTemplate.vat_amount, repeat: editingTemplate.frequency, endDate: editingTemplate.end_date ? String(editingTemplate.end_date).slice(0, 10) : '' }}
           categories={[...new Set([...DEFAULT_CATEGORIES, ...categories])]}

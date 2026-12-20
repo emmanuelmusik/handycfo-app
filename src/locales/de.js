@@ -609,4 +609,11 @@ export default {
  "Number of entries (including the first)": "Anzahl der Einträge (inklusive des ersten)",
  "From this entry on, a new one is added on each date automatically. You can pause or stop it under Repeating.": "Ab diesem Eintrag wird an jedem Datum automatisch ein neuer angelegt. Unter „Wiederkehrend“ können Sie pausieren oder beenden.",
  "Amount (total paid)": "Betrag (insgesamt bezahlt)",
+ "Enter the exchange rate.": "Geben Sie den Wechselkurs ein.",
+ "Exchange rate: 1 {from} = ? {to}": "Wechselkurs: 1 {from} = ? {to}",
+ "Getting the rate…": "Kurs wird abgerufen …",
+ "Could not get the rate. Enter it by hand, for example from your bank statement.": "Der Kurs konnte nicht abgerufen werden. Geben Sie ihn von Hand ein, z. B. vom Kontoauszug.",
+ "{amount} ≈ {converted}. The rate is the European Central Bank rate for the date; you can change it.": "{amount} ≈ {converted}. Der Kurs ist der Referenzkurs der Europäischen Zentralbank für das Datum; Sie können ihn ändern.",
+ "The European Central Bank rate for the date is filled in; you can change it.": "Der Kurs der Europäischen Zentralbank für das Datum wird eingetragen; Sie können ihn ändern.",
+ "Each entry is converted at the rate of its own date.": "Jeder Eintrag wird zum Kurs seines eigenen Datums umgerechnet.",
 };

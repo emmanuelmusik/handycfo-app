@@ -185,7 +185,16 @@ export default function Invoices({ business, onOpenSettings }) {
   async function handleMarkPaid(inv) {
     setError('');
     try {
-      await updateInvoice(inv.id, { status: 'Paid', paid_at: new Date().toISOString() });
+      // The total in the business currency is fixed when the invoice is paid, at that day's rate.
+      const base = business.currency || 'EUR';
+      let conv = { exchange_rate: 1, amount_base: Number(inv.amount) };
+      if (inv.currency && inv.currency !== base) {
+        try {
+          const { rate } = await api.fxRate(inv.currency, base, new Date().toISOString().slice(0, 10));
+          conv = { exchange_rate: rate, amount_base: Math.round(Number(inv.amount) * rate * 100) / 100 };
+        } catch (e) { conv = {}; } // no rate right now: the total uses today's rate on the dashboard until then
+      }
+      await updateInvoice(inv.id, { status: 'Paid', paid_at: new Date().toISOString(), ...conv });
     } catch (err) {
       setError(err.message || t('Could not mark the invoice as paid'));
     }

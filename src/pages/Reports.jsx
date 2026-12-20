@@ -58,7 +58,7 @@ export default function Reports({ business }) {
           .eq('business_id', business.id).gte('month', range.from).lte('month', range.to),
         supabase.from('business_monthly_expenses').select('month, expenses')
           .eq('business_id', business.id).gte('month', range.from).lte('month', range.to),
-        supabase.from('expenses').select('category, amount')
+        supabase.from('expenses').select('category, amount, amount_base')
           .eq('business_id', business.id).gte('expense_date', range.from).lte('expense_date', range.to),
       ]);
       if (cancelled) return;
@@ -70,7 +70,7 @@ export default function Reports({ business }) {
       const income = {}; const expenses = {}; const categories = {};
       (inc.data || []).forEach((r) => { income[r.month] = Number(r.income) || 0; });
       (exp.data || []).forEach((r) => { expenses[r.month] = Number(r.expenses) || 0; });
-      (cats.data || []).forEach((r) => { categories[r.category] = (categories[r.category] || 0) + Number(r.amount); });
+      (cats.data || []).forEach((r) => { categories[r.category] = (categories[r.category] || 0) + Number(r.amount_base ?? r.amount); });
       setData({ income, expenses, categories });
       setLoading(false);
     })();

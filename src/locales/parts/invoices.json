@@ -1601,5 +1601,54 @@
     "fr": "TVA incluse",
     "pt": "IVA incluído",
     "it": "IVA inclusa"
+  },
+  "Enter the exchange rate.": {
+    "de": "Geben Sie den Wechselkurs ein.",
+    "es": "Introduce el tipo de cambio.",
+    "fr": "Saisissez le taux de change.",
+    "pt": "Introduza a taxa de câmbio.",
+    "it": "Inserisci il tasso di cambio."
+  },
+  "Exchange rate: 1 {from} = ? {to}": {
+    "de": "Wechselkurs: 1 {from} = ? {to}",
+    "es": "Tipo de cambio: 1 {from} = ? {to}",
+    "fr": "Taux de change : 1 {from} = ? {to}",
+    "pt": "Taxa de câmbio: 1 {from} = ? {to}",
+    "it": "Tasso di cambio: 1 {from} = ? {to}"
+  },
+  "Getting the rate…": {
+    "de": "Kurs wird abgerufen …",
+    "es": "Obteniendo el tipo…",
+    "fr": "Récupération du taux…",
+    "pt": "A obter a taxa…",
+    "it": "Recupero del tasso…"
+  },
+  "Could not get the rate. Enter it by hand, for example from your bank statement.": {
+    "de": "Der Kurs konnte nicht abgerufen werden. Geben Sie ihn von Hand ein, z. B. vom Kontoauszug.",
+    "es": "No se pudo obtener el tipo. Introdúcelo a mano, por ejemplo del extracto bancario.",
+    "fr": "Impossible d'obtenir le taux. Saisissez-le à la main, par exemple depuis votre relevé bancaire.",
+    "pt": "Não foi possível obter a taxa. Introduza-a manualmente, por exemplo do extrato bancário.",
+    "it": "Impossibile ottenere il tasso. Inseriscilo a mano, ad esempio dall'estratto conto."
+  },
+  "{amount} ≈ {converted}. The rate is the European Central Bank rate for the date; you can change it.": {
+    "de": "{amount} ≈ {converted}. Der Kurs ist der Referenzkurs der Europäischen Zentralbank für das Datum; Sie können ihn ändern.",
+    "es": "{amount} ≈ {converted}. El tipo es el del Banco Central Europeo para esa fecha; puedes cambiarlo.",
+    "fr": "{amount} ≈ {converted}. Le taux est celui de la Banque centrale européenne à cette date ; vous pouvez le modifier.",
+    "pt": "{amount} ≈ {converted}. A taxa é a do Banco Central Europeu para a data; pode alterá-la.",
+    "it": "{amount} ≈ {converted}. Il tasso è quello della Banca centrale europea per la data; puoi modificarlo."
+  },
+  "The European Central Bank rate for the date is filled in; you can change it.": {
+    "de": "Der Kurs der Europäischen Zentralbank für das Datum wird eingetragen; Sie können ihn ändern.",
+    "es": "Se rellena el tipo del Banco Central Europeo para la fecha; puedes cambiarlo.",
+    "fr": "Le taux de la Banque centrale européenne à cette date est rempli ; vous pouvez le modifier.",
+    "pt": "A taxa do Banco Central Europeu para a data é preenchida; pode alterá-la.",
+    "it": "Viene inserito il tasso della Banca centrale europea per la data; puoi modificarlo."
+  },
+  "Each entry is converted at the rate of its own date.": {
+    "de": "Jeder Eintrag wird zum Kurs seines eigenen Datums umgerechnet.",
+    "es": "Cada entrada se convierte al tipo de su propia fecha.",
+    "fr": "Chaque entrée est convertie au taux de sa propre date.",
+    "pt": "Cada lançamento é convertido à taxa da sua própria data.",
+    "it": "Ogni voce viene convertita al tasso della propria data."
   }
 }

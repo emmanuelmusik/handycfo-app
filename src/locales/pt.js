@@ -609,4 +609,11 @@ export default {
  "Number of entries (including the first)": "Número de lançamentos (incluindo o primeiro)",
  "From this entry on, a new one is added on each date automatically. You can pause or stop it under Repeating.": "A partir deste lançamento, é adicionado um novo automaticamente em cada data. Pode pausar ou parar em «Recorrentes».",
  "Amount (total paid)": "Valor (total pago)",
+ "Enter the exchange rate.": "Introduza a taxa de câmbio.",
+ "Exchange rate: 1 {from} = ? {to}": "Taxa de câmbio: 1 {from} = ? {to}",
+ "Getting the rate…": "A obter a taxa…",
+ "Could not get the rate. Enter it by hand, for example from your bank statement.": "Não foi possível obter a taxa. Introduza-a manualmente, por exemplo do extrato bancário.",
+ "{amount} ≈ {converted}. The rate is the European Central Bank rate for the date; you can change it.": "{amount} ≈ {converted}. A taxa é a do Banco Central Europeu para a data; pode alterá-la.",
+ "The European Central Bank rate for the date is filled in; you can change it.": "A taxa do Banco Central Europeu para a data é preenchida; pode alterá-la.",
+ "Each entry is converted at the rate of its own date.": "Cada lançamento é convertido à taxa da sua própria data.",
 };

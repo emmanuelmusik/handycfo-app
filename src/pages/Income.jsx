@@ -41,10 +41,10 @@ export default function Income({ business }) {
   const all = useMemo(() => {
     const paid = invoices.filter((i) => i.status === 'Paid').map((i) => ({
       key: `inv-${i.id}`, kind: 'invoice', date: String(i.paid_at || i.issue_date || '').slice(0, 10),
-      name: `${t('Invoice')} ${i.invoice_number || ''}`.trim(), sub: i.client_name, category: 'Invoice', amount: i.amount, currency: i.currency,
+      name: `${t('Invoice')} ${i.invoice_number || ''}`.trim(), sub: i.client_name, category: 'Invoice', amount: i.amount, currency: i.currency, amountBase: i.amount_base,
     }));
     const other = income.map((r) => ({
-      key: r.id, kind: 'entry', date: String(r.income_date).slice(0, 10), name: r.description, category: r.category, amount: r.amount, raw: r,
+      key: r.id, kind: 'entry', date: String(r.income_date).slice(0, 10), name: r.description, category: r.category, amount: r.amount, currency: r.currency, amountBase: r.amount_base, raw: r,
     }));
     return [...paid, ...other];
   }, [invoices, income, t]);
@@ -132,7 +132,12 @@ export default function Income({ business }) {
                       )}
                     </td>
                     <td><span className="badge gray"><span className="dot" />{t(r.category)}</span></td>
-                    <td className="amt cell-primary">{fmtMoney(r.amount, r.currency || business.currency)}</td>
+                    <td className="amt cell-primary">
+                      {fmtMoney(r.amount, r.currency || business.currency)}
+                      {r.currency && r.currency !== (business.currency || 'EUR') && r.amountBase != null && (
+                        <div className="cell-soft" style={{ fontSize: 11.5, fontWeight: 400 }}>≈ {fmtMoney(r.amountBase, business.currency)}</div>
+                      )}
+                    </td>
                     <td>
                       {r.kind === 'entry' ? (
                         <div className="row-actions">
@@ -154,10 +159,10 @@ export default function Income({ business }) {
           kind="income" categories={entryCategories} onClose={() => setShowCreate(false)}
           onSave={async (v) => {
             if (v.repeat !== 'none') {
-              await api.addRecurring({ businessId: business.id, kind: 'income', name: v.name, category: v.category, amount: v.amount, frequency: v.repeat, startDate: v.date, endDate: v.endDate || null, occurrences: v.occurrences || undefined });
+              await api.addRecurring({ businessId: business.id, kind: 'income', name: v.name, category: v.category, amount: v.amount, currency: v.currency, frequency: v.repeat, startDate: v.date, endDate: v.endDate || null, occurrences: v.occurrences || undefined });
               await refetch(); await recurring.refetch();
             } else {
-              await createIncome({ description: v.name, category: v.category, amount: v.amount, income_date: v.date });
+              await createIncome({ description: v.name, category: v.category, amount: v.amount, currency: v.currency, exchange_rate: v.exchangeRate, amount_base: v.amountBase, income_date: v.date });
             }
             setShowCreate(false);
           }}
@@ -167,13 +172,13 @@ export default function Income({ business }) {
       {editing && (
         <EntryModal
           kind="income" categories={entryCategories}
-          initial={{ name: editing.description, category: editing.category, amount: editing.amount, date: String(editing.income_date).slice(0, 10), recurringId: editing.recurring_id }}
+          initial={{ name: editing.description, category: editing.category, currency: editing.currency || business.currency, exchangeRate: editing.exchange_rate, amount: editing.amount, date: String(editing.income_date).slice(0, 10), recurringId: editing.recurring_id }}
           onClose={() => setEditing(null)}
           onSave={async (v) => {
-            await updateIncome(editing.id, { description: v.name, category: v.category, amount: v.amount, income_date: v.date });
+            await updateIncome(editing.id, { description: v.name, category: v.category, amount: v.amount, currency: v.currency, exchange_rate: v.exchangeRate, amount_base: v.amountBase, income_date: v.date });
             if (v.repeat !== 'none') {
               // This entry becomes the first of a repeating series.
-              await api.addRecurring({ businessId: business.id, kind: 'income', sourceId: editing.id, name: v.name, category: v.category, amount: v.amount, frequency: v.repeat, startDate: v.date, endDate: v.endDate || null, occurrences: v.occurrences || undefined });
+              await api.addRecurring({ businessId: business.id, kind: 'income', sourceId: editing.id, name: v.name, category: v.category, amount: v.amount, currency: v.currency, frequency: v.repeat, startDate: v.date, endDate: v.endDate || null, occurrences: v.occurrences || undefined });
               await refetch(); await recurring.refetch();
             }
             setEditing(null);
@@ -184,10 +189,10 @@ export default function Income({ business }) {
       {editingTemplate && (
         <EntryModal
           kind="income" mode="template" categories={entryCategories}
-          initial={{ name: editingTemplate.name, category: editingTemplate.category, amount: editingTemplate.amount, repeat: editingTemplate.frequency, endDate: editingTemplate.end_date ? String(editingTemplate.end_date).slice(0, 10) : '' }}
+          initial={{ name: editingTemplate.name, category: editingTemplate.category, currency: editingTemplate.currency || business.currency, amount: editingTemplate.amount, repeat: editingTemplate.frequency, endDate: editingTemplate.end_date ? String(editingTemplate.end_date).slice(0, 10) : '' }}
           onClose={() => setEditingTemplate(null)}
           onSave={async (v) => {
-            await api.updateRecurring(editingTemplate.id, { name: v.name, category: v.category, amount: v.amount, frequency: v.repeat, endDate: v.endDate || null, occurrences: v.occurrences || undefined });
+            await api.updateRecurring(editingTemplate.id, { name: v.name, category: v.category, amount: v.amount, currency: v.currency, frequency: v.repeat, endDate: v.endDate || null, occurrences: v.occurrences || undefined });
             await refetch(); await recurring.refetch();
             setEditingTemplate(null);
           }}

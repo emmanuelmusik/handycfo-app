@@ -7,6 +7,8 @@ import { useExpenses } from '../hooks/useExpenses';
 import { useIncome } from '../hooks/useIncome';
 import { useRecurring } from '../hooks/useRecurring';
 import { useT } from '../lib/i18n';
+import { inBase } from '../lib/money';
+import { api } from '../lib/api';
 
 Chart.register(...registerables);
 
@@ -75,6 +77,16 @@ export default function Dashboard({ business, userEmail }) {
   // Create repeating income and expenses that became due, then reload both lists.
   useEffect(() => { recurringSync(async () => { await Promise.all([refetchExpenses(), refetchIncome()]); }); }, [business.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // Today's exchange rates, only needed for entries in another currency that were not converted when saved.
+  const [rates, setRates] = useState({});
+  const base = business.currency || 'EUR';
+  const needsRates = [...invoices, ...expenses].some((r) => r.currency && r.currency !== base && r.amount_base == null);
+  useEffect(() => {
+    if (!needsRates) return;
+    api.fxLatest(base).then((r) => setRates(r.rates || {})).catch(() => {});
+  }, [needsRates, base]);
+  const conv = (row) => inBase(row, base, rates);
+
   const [period, setPeriod] = useState(defaultPeriod);
   const periodValid = isPeriodValid(period);
   const range = useMemo(() => resolvePeriod(periodValid ? period : defaultPeriod()), [period, periodValid]);
@@ -82,24 +94,24 @@ export default function Dashboard({ business, userEmail }) {
   const stats = useMemo(() => {
     const revenue = invoices
       .filter((inv) => inv.status === 'Paid' && inPeriod(inv.paid_at || inv.issue_date, range))
-      .reduce((sum, inv) => sum + Number(inv.amount), 0)
-      + otherIncome.filter((r) => inPeriod(r.income_date, range)).reduce((sum, r) => sum + Number(r.amount), 0);
+      .reduce((sum, inv) => sum + conv(inv), 0)
+      + otherIncome.filter((r) => inPeriod(r.income_date, range)).reduce((sum, r) => sum + conv(r), 0);
 
     const expensesInPeriod = expenses
       .filter((e) => inPeriod(e.expense_date, range))
-      .reduce((sum, e) => sum + Number(e.amount), 0);
+      .reduce((sum, e) => sum + conv(e), 0);
 
     const outstanding = invoices
       .filter((inv) => inv.status === 'Sent' || inv.status === 'Overdue')
-      .reduce((sum, inv) => sum + Number(inv.amount), 0);
+      .reduce((sum, inv) => sum + conv(inv), 0);
 
     const overdueInvoices = invoices.filter((inv) => inv.status === 'Overdue');
-    const overdueAmount = overdueInvoices.reduce((sum, inv) => sum + Number(inv.amount), 0);
+    const overdueAmount = overdueInvoices.reduce((sum, inv) => sum + conv(inv), 0);
 
     const prev = previousRange(range, period.key === '1');
-    const sumPaid = (r) => invoices.filter((inv) => inv.status === 'Paid' && inPeriod(inv.paid_at || inv.issue_date, r)).reduce((a, inv) => a + Number(inv.amount), 0)
-      + otherIncome.filter((x) => inPeriod(x.income_date, r)).reduce((a, x) => a + Number(x.amount), 0);
-    const sumExp = (r) => expenses.filter((e) => inPeriod(e.expense_date, r)).reduce((a, e) => a + Number(e.amount), 0);
+    const sumPaid = (r) => invoices.filter((inv) => inv.status === 'Paid' && inPeriod(inv.paid_at || inv.issue_date, r)).reduce((a, inv) => a + conv(inv), 0)
+      + otherIncome.filter((x) => inPeriod(x.income_date, r)).reduce((a, x) => a + conv(x), 0);
+    const sumExp = (r) => expenses.filter((e) => inPeriod(e.expense_date, r)).reduce((a, e) => a + conv(e), 0);
     const prevRevenue = sumPaid(prev);
     const prevExpenses = sumExp(prev);
     const prevProfit = prevRevenue - prevExpenses;
@@ -109,7 +121,7 @@ export default function Dashboard({ business, userEmail }) {
     const today = new Date().toISOString().slice(0, 10);
     const mix = { Paid: 0, Pending: 0, Overdue: 0, Draft: 0 };
     invoices.filter((inv) => inPeriod(inv.issue_date, range)).forEach((inv) => {
-      const amt = Number(inv.amount) || 0;
+      const amt = conv(inv);
       if (inv.status === 'Paid') mix.Paid += amt;
       else if (inv.status === 'Draft') mix.Draft += amt;
       else if (inv.status === 'Overdue' || (inv.status === 'Sent' && inv.due_date && String(inv.due_date).slice(0, 10) < today)) mix.Overdue += amt;
@@ -120,7 +132,7 @@ export default function Dashboard({ business, userEmail }) {
     const catMap = {};
     expenses.filter((e) => inPeriod(e.expense_date, range)).forEach((e) => {
       const c = e.category || 'Other';
-      catMap[c] = (catMap[c] || 0) + Number(e.amount);
+      catMap[c] = (catMap[c] || 0) + conv(e);
     });
     const catSorted = Object.entries(catMap).sort((a, b) => b[1] - a[1]);
     const top = catSorted.slice(0, 5);
@@ -135,7 +147,7 @@ export default function Dashboard({ business, userEmail }) {
       margin: revenue > 0 ? (profit / revenue) * 100 : null,
       mix, mixTotal, categories: top,
     };
-  }, [invoices, expenses, otherIncome, range, period.key]);
+  }, [invoices, expenses, otherIncome, range, period.key, rates, base]);
 
   const months = useMemo(() => {
     const keys = monthKeys(range);
@@ -143,21 +155,21 @@ export default function Dashboard({ business, userEmail }) {
     const idx = Object.fromEntries(rows.map((r, i) => [r.key, i]));
     invoices.filter((inv) => inv.status === 'Paid').forEach((inv) => {
       const k = String(inv.paid_at || inv.issue_date || '').slice(0, 7);
-      if (k in idx) rows[idx[k]].income += Number(inv.amount) || 0;
+      if (k in idx) rows[idx[k]].income += conv(inv);
     });
     otherIncome.forEach((r) => {
       const k = String(r.income_date || '').slice(0, 7);
-      if (k in idx) rows[idx[k]].income += Number(r.amount) || 0;
+      if (k in idx) rows[idx[k]].income += conv(r);
     });
     expenses.forEach((e) => {
       const k = String(e.expense_date || '').slice(0, 7);
-      if (k in idx) rows[idx[k]].expenses += Number(e.amount) || 0;
+      if (k in idx) rows[idx[k]].expenses += conv(e);
     });
     return rows.map((r) => ({
       ...r,
       label: new Date(`${r.key}-01T00:00:00Z`).toLocaleDateString(undefined, { month: 'short', timeZone: 'UTC' }),
     }));
-  }, [invoices, expenses, otherIncome, range]);
+  }, [invoices, expenses, otherIncome, range, rates, base]);
 
   const trendRef = useRef(null);
   const trendChart = useRef(null);

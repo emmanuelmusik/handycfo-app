@@ -118,6 +118,10 @@ export const api = {
   updateProduct: (id, fields) => put(`/products/${id}`, fields),
   deleteProduct: (id) => del(`/products/${id}`),
 
+  // Exchange rates (European Central Bank)
+  fxRate: (from, to, date) => authedFetch(`/fx/rate?from=${from}&to=${to}&date=${date || ''}`),
+  fxLatest: (to) => authedFetch(`/fx/latest?to=${to}`),
+
   // Repeating income and expenses
   addRecurring: (fields) => post('/recurring', fields),
   updateRecurring: (id, fields) => put(`/recurring/${id}`, fields),
