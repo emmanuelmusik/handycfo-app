@@ -48,7 +48,7 @@ export default function RecurringList({ items, currency, onEdit, onChanged }) {
               <td><span className="badge gray"><span className="dot" />{t(it.category)}</span></td>
               <td className="cell-soft">{label(it.frequency)}{it.end_date ? ` · ${t('until {date}', { date: fmtDate(it.end_date) })}` : ''}</td>
               <td className="cell-soft">{it.active ? fmtDate(it.next_date) : t('Paused')}</td>
-              <td className="amt cell-primary">{fmtMoney(it.amount, currency)}</td>
+              <td className="amt cell-primary">{fmtMoney(it.amount, it.currency || currency)}</td>
               <td>
                 <div className="row-actions" style={{ gap: 6, alignItems: 'center' }}>
                   <button className="btn btn-sm" onClick={() => onEdit(it)}>{t('Edit')}</button>

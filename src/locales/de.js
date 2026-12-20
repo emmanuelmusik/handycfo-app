@@ -608,4 +608,5 @@ export default {
  "Last date": "Letztes Datum",
  "Number of entries (including the first)": "Anzahl der Einträge (inklusive des ersten)",
  "From this entry on, a new one is added on each date automatically. You can pause or stop it under Repeating.": "Ab diesem Eintrag wird an jedem Datum automatisch ein neuer angelegt. Unter „Wiederkehrend“ können Sie pausieren oder beenden.",
+ "Amount (total paid)": "Betrag (insgesamt bezahlt)",
 };

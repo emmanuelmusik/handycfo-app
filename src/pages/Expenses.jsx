@@ -259,16 +259,17 @@ export default function Expenses({ business }) {
       {showCreate && (
         <EntryModal
           kind="expense"
+          defaultCurrency={business.currency || 'EUR'}
           categories={[...new Set([...DEFAULT_CATEGORIES, ...categories])]}
           onClose={() => setShowCreate(false)}
           onSave={async (v) => {
             if (v.repeat !== 'none') {
-              await api.addRecurring({ businessId: business.id, kind: 'expense', name: v.name, category: v.category, amount: v.amount, vatAmount: v.vat, frequency: v.repeat, startDate: v.date, endDate: v.endDate || null, occurrences: v.occurrences || undefined });
+              await api.addRecurring({ businessId: business.id, kind: 'expense', name: v.name, category: v.category, amount: v.amount, currency: v.currency, vatAmount: v.vat, frequency: v.repeat, startDate: v.date, endDate: v.endDate || null, occurrences: v.occurrences || undefined });
               await refetch(); await recurring.refetch();
               setShowCreate(false);
               return;
             }
-            const fields = { merchant: v.name, category: v.category, amount: v.amount, vat_amount: v.vat, expense_date: v.date };
+            const fields = { merchant: v.name, category: v.category, amount: v.amount, currency: v.currency, vat_amount: v.vat, expense_date: v.date };
             const same = findDuplicateExpense(expenses, fields);
             if (same && !window.confirm(t('You already have an expense from {merchant} for {amount} on {date}. Add this one anyway?', { merchant: same.merchant, amount: fmtMoney(same.amount, same.currency), date: fmtDate(same.expense_date) }))) {
               return;
@@ -282,14 +283,15 @@ export default function Expenses({ business }) {
       {editing && (
         <EntryModal
           kind="expense"
-          initial={{ name: editing.merchant, category: editing.category, amount: editing.amount, vat: editing.vat_amount, date: String(editing.expense_date).slice(0, 10), recurringId: editing.recurring_id }}
+          defaultCurrency={business.currency || 'EUR'}
+          initial={{ name: editing.merchant, category: editing.category, currency: editing.currency, amount: editing.amount, vat: editing.vat_amount, date: String(editing.expense_date).slice(0, 10), recurringId: editing.recurring_id }}
           categories={[...new Set([...DEFAULT_CATEGORIES, ...categories])]}
           onClose={() => setEditing(null)}
           onSave={async (v) => {
-            await updateExpense(editing.id, { merchant: v.name, category: v.category, amount: v.amount, vat_amount: v.vat, expense_date: v.date });
+            await updateExpense(editing.id, { merchant: v.name, category: v.category, amount: v.amount, currency: v.currency, vat_amount: v.vat, expense_date: v.date });
             if (v.repeat !== 'none') {
               // This expense becomes the first of a repeating series.
-              await api.addRecurring({ businessId: business.id, kind: 'expense', sourceId: editing.id, name: v.name, category: v.category, amount: v.amount, vatAmount: v.vat, frequency: v.repeat, startDate: v.date, endDate: v.endDate || null, occurrences: v.occurrences || undefined });
+              await api.addRecurring({ businessId: business.id, kind: 'expense', sourceId: editing.id, name: v.name, category: v.category, amount: v.amount, currency: v.currency, vatAmount: v.vat, frequency: v.repeat, startDate: v.date, endDate: v.endDate || null, occurrences: v.occurrences || undefined });
               await refetch(); await recurring.refetch();
             }
             setEditing(null);
@@ -300,12 +302,13 @@ export default function Expenses({ business }) {
       {editingTemplate && (
         <EntryModal
           kind="expense"
+          defaultCurrency={business.currency || 'EUR'}
           mode="template"
-          initial={{ name: editingTemplate.name, category: editingTemplate.category, amount: editingTemplate.amount, vat: editingTemplate.vat_amount, repeat: editingTemplate.frequency, endDate: editingTemplate.end_date ? String(editingTemplate.end_date).slice(0, 10) : '' }}
+          initial={{ name: editingTemplate.name, category: editingTemplate.category, currency: editingTemplate.currency || business.currency, amount: editingTemplate.amount, vat: editingTemplate.vat_amount, repeat: editingTemplate.frequency, endDate: editingTemplate.end_date ? String(editingTemplate.end_date).slice(0, 10) : '' }}
           categories={[...new Set([...DEFAULT_CATEGORIES, ...categories])]}
           onClose={() => setEditingTemplate(null)}
           onSave={async (v) => {
-            await api.updateRecurring(editingTemplate.id, { name: v.name, category: v.category, amount: v.amount, vatAmount: v.vat, frequency: v.repeat, endDate: v.endDate || null, occurrences: v.occurrences || undefined });
+            await api.updateRecurring(editingTemplate.id, { name: v.name, category: v.category, amount: v.amount, currency: v.currency, vatAmount: v.vat, frequency: v.repeat, endDate: v.endDate || null, occurrences: v.occurrences || undefined });
             await refetch(); await recurring.refetch();
             setEditingTemplate(null);
           }}

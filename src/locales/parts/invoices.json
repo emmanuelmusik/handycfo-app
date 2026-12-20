@@ -1587,5 +1587,19 @@
     "fr": "À partir de cette entrée, une nouvelle est ajoutée automatiquement à chaque date. Vous pouvez suspendre ou arrêter sous « Récurrents ».",
     "pt": "A partir deste lançamento, é adicionado um novo automaticamente em cada data. Pode pausar ou parar em «Recorrentes».",
     "it": "Da questa voce in poi, ne viene aggiunta una nuova automaticamente a ogni data. Puoi sospendere o fermare in «Ricorrenti»."
+  },
+  "Amount (total paid)": {
+    "de": "Betrag (insgesamt bezahlt)",
+    "es": "Importe (total pagado)",
+    "fr": "Montant (total payé)",
+    "pt": "Valor (total pago)",
+    "it": "Importo (totale pagato)"
+  },
+  "VAT included": {
+    "de": "Enthaltene MwSt.",
+    "es": "IVA incluido",
+    "fr": "TVA incluse",
+    "pt": "IVA incluído",
+    "it": "IVA inclusa"
   }
 }

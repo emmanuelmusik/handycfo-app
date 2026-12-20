@@ -15,7 +15,9 @@ export const FREQUENCIES = [
 //   mode 'entry'    : a single entry (add, or edit with `initial`). When adding, it can repeat.
 //   mode 'template' : edits a repeating item (changes apply to future entries only).
 // onSave(values) gets { name, category, amount, vat, date, repeat, endDate }; it may throw.
-export default function EntryModal({ kind, mode = 'entry', initial, categories, onClose, onSave }) {
+const CURRENCIES = ['EUR', 'USD', 'GBP'];
+
+export default function EntryModal({ kind, mode = 'entry', initial, categories, defaultCurrency = 'EUR', onClose, onSave }) {
   const { t } = useT();
   const isExpense = kind === 'expense';
   const editing = !!initial;
@@ -23,6 +25,7 @@ export default function EntryModal({ kind, mode = 'entry', initial, categories, 
   const [date, setDate] = useState(initial?.date || todayISO());
   const [amount, setAmount] = useState(initial?.amount != null ? String(Number(initial.amount)) : '');
   const [vat, setVat] = useState(initial?.vat ? String(Number(initial.vat)) : '');
+  const [currency, setCurrency] = useState(initial?.currency || defaultCurrency);
   const [category, setCategory] = useState(initial?.category || categories[0]);
   const [repeat, setRepeat] = useState(initial?.repeat || 'none');
   const [endMode, setEndMode] = useState(initial?.endDate ? 'date' : 'never'); // never | date | count
@@ -51,7 +54,7 @@ export default function EntryModal({ kind, mode = 'entry', initial, categories, 
     if (repeating && endMode === 'count' && !(n >= 1 && n <= 1000)) return setError(t('Enter a number of entries between 1 and 1000.'));
     setBusy(true);
     try {
-      await onSave({ name: name.trim(), category, amount: a, vat: isExpense ? v : 0, date, repeat, endDate: repeating && endMode === 'date' ? endDate : '', occurrences: repeating && endMode === 'count' ? n : 0 });
+      await onSave({ name: name.trim(), category, currency, amount: a, vat: isExpense ? v : 0, date, repeat, endDate: repeating && endMode === 'date' ? endDate : '', occurrences: repeating && endMode === 'count' ? n : 0 });
     } catch (err) {
       setError(err.message || t('Could not save'));
       setBusy(false);
@@ -90,16 +93,24 @@ export default function EntryModal({ kind, mode = 'entry', initial, categories, 
       </div>
       <div className="field-row">
         <div className="field">
-          <label>{isExpense ? t('Amount (€, total paid)') : t('Amount (€)')}</label>
+          <label>{isExpense ? t('Amount (total paid)') : t('Amount')}</label>
           <input type="text" inputMode="decimal" placeholder="45.00" value={amount} onChange={(e) => setAmount(e.target.value)} />
         </div>
         {isExpense && (
           <div className="field">
-            <label>{t('VAT included (€)')}</label>
+            <label>{t('VAT included')}</label>
             <input type="text" inputMode="decimal" placeholder="7.50" value={vat} onChange={(e) => setVat(e.target.value)} />
           </div>
         )}
       </div>
+      {isExpense && (
+        <div className="field">
+          <label>{t('Currency')}</label>
+          <select value={currency} onChange={(e) => setCurrency(e.target.value)}>
+            {[...new Set([...CURRENCIES, currency])].map((c) => <option key={c} value={c}>{c}</option>)}
+          </select>
+        </div>
+      )}
       {canRepeat && (
         <div className="field-row">
           <div className="field" style={{ marginBottom: 0 }}>

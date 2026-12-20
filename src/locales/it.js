@@ -608,4 +608,5 @@ export default {
  "Last date": "Ultima data",
  "Number of entries (including the first)": "Numero di voci (compresa la prima)",
  "From this entry on, a new one is added on each date automatically. You can pause or stop it under Repeating.": "Da questa voce in poi, ne viene aggiunta una nuova automaticamente a ogni data. Puoi sospendere o fermare in «Ricorrenti».",
+ "Amount (total paid)": "Importo (totale pagato)",
 };
